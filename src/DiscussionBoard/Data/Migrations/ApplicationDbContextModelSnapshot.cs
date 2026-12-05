@@ -15,7 +15,7 @@ namespace DiscussionBoard.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
             modelBuilder.Entity("DiscussionBoard.Models.ApplicationUser", b =>
                 {
@@ -135,6 +135,12 @@ namespace DiscussionBoard.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
@@ -147,6 +153,8 @@ namespace DiscussionBoard.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Forums", (string)null);
                 });
@@ -343,6 +351,15 @@ namespace DiscussionBoard.Data.Migrations
                     b.Navigation("Forum");
                 });
 
+            modelBuilder.Entity("DiscussionBoard.Models.Forum", b =>
+                {
+                    b.HasOne("DiscussionBoard.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("Forums")
+                        .HasForeignKey("ApplicationUserId");
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("DiscussionBoard.Models.Post", b =>
                 {
                     b.HasOne("DiscussionBoard.Models.ApplicationUser", "ApplicationUser")
@@ -422,6 +439,8 @@ namespace DiscussionBoard.Data.Migrations
             modelBuilder.Entity("DiscussionBoard.Models.ApplicationUser", b =>
                 {
                     b.Navigation("DiscussionThreads");
+
+                    b.Navigation("Forums");
 
                     b.Navigation("Posts");
                 });

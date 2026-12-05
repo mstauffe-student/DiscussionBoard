@@ -147,7 +147,7 @@ namespace DiscussionBoard.Pages.Discussions
                         ,CurrentUser.DisplayName, Input.Content, threadOfPost?.Title, forumOfPost?.Name, e.Message);
                     return RedirectToPage();
                 }
-
+                TempData["Message"] = "You have successfully created a post!";
                 _logger.LogInformation("User '{User}' created post '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, post.Content, threadOfPost?.Title, forumOfPost?.Name);
             }
@@ -235,6 +235,7 @@ namespace DiscussionBoard.Pages.Discussions
                         ,CurrentUser.DisplayName, Input.Content, threadOfReply?.Title, forumOfReply?.Name, e.Message);
                     return RedirectToPage();
                 }
+                TempData["Message"] = "You have successfully created a reply!";
                 _logger.LogInformation("User '{User}' created reply '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, reply.Content, threadOfReply?.Title, forumOfReply?.Name);
             }

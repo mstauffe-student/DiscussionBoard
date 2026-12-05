@@ -5,6 +5,10 @@
 }
 <h2>Edit this Thread:</h2>
 <p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+@if (Model.TempData["Message"] != null)
+{
+    <p class="text-success">@TempData["Message"]</p> <!--message for if things go right -->
+}
 
 <h6 class="fw-bold">Old title:</h6>
 <p>@Model.thread.Title</p>

@@ -7,6 +7,10 @@
 
 <h2>Create a Thread:</h2>
 <p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+@if (Model.TempData["Message"] != null)
+{
+    <p class="text-success">@TempData["Message"]</p> <!--message for if things go right -->
+}
 
 <!--post form to allow user to create a new thread. Includes Title and Content.-->
 <form method="post">

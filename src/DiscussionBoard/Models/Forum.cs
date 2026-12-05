@@ -14,5 +14,9 @@ namespace DiscussionBoard.Models
 
         public ICollection<DiscussionThread> DiscussionThreads { get; set; } = new List<DiscussionThread>();
         //Many to 1 with DiscussionThread^^^
+
+        public DateTimeOffset? CreatedAt { get; set; } //date it was made
+        public string? ApplicationUserId { get; set; } //Foreign key for Application Users
+        public ApplicationUser? ApplicationUser { get; set; } = null!; //1 to Many Application Users
     }
 }

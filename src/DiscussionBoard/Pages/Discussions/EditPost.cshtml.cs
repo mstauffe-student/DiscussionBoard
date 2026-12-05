@@ -237,6 +237,7 @@ namespace DiscussionBoard.Pages.Discussions
                     ,CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name, e.Message);
                 return RedirectToPage();
             }
+            TempData["Message"] = "You have successfully edited a post/reply!";
             _logger.LogInformation("User '{User}' edited post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'.",
                 CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
             return RedirectToPage();

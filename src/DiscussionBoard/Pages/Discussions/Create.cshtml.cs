@@ -123,6 +123,8 @@ namespace DiscussionBoard.Pages.Discussions
                         ,CurrentUser.DisplayName, title, content, forumOfThread?.Name, e.Message);
                     return RedirectToPage();
                 }
+
+                TempData["Message"] = "You have successfully created a thread!";
                 _logger.LogInformation("User '{User}' created thread with title '{Title}' and content '{Content}' in forum '{forum}'.",
                     CurrentUser.DisplayName, title, content, forumOfThread?.Name);
             }

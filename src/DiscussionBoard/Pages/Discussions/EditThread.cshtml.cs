@@ -232,6 +232,7 @@ namespace DiscussionBoard.Pages.Discussions
                     ,CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedthread?.Title, updatedthread?.Content, forumOfThread?.Name, e.Message);
                 return RedirectToPage();
             }
+            TempData["Message"] = "You have successfully edited a thread!";
             _logger.LogInformation("User '{User}' edited thread title '{OldTitle}' and content '{OldContent}' to title '{Title}' and content '{Content}' in forum '{forum}'"
                 ,CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedthread?.Title, updatedthread?.Content, forumOfThread?.Name);
             return RedirectToPage();

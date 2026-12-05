@@ -8,6 +8,7 @@ namespace DiscussionBoard.Models
      */
     public class ApplicationUser : IdentityUser
     {
+        public ICollection<Forum> Forums { get; set; } = new List<Forum>();
         public ICollection<DiscussionThread> DiscussionThreads { get; set; } = new List<DiscussionThread>();
         //Many to 1 for DiscussionThreads^^
         public ICollection<Post> Posts { get; set; } = new List<Post>(); //Many to 1 for Posts

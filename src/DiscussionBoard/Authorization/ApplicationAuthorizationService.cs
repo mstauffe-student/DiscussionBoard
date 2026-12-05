@@ -30,7 +30,7 @@ namespace DiscussionBoard.Authorization
          * <param name="resource">the discussion resource</param>
          * <param name="actingUser">the user trying to do something</param>
          */
-        public async Task<bool> CanEditAsync(ClaimsPrincipal actingUser, DiscussionBase resource)
+        public async Task<bool> CanEditAsync(ClaimsPrincipal actingUser, EntityBase resource)
         {
             var authorizationResult = await _authorizationService.AuthorizeAsync(actingUser, resource,
                 ApplicationAuthorizationPolicies.IsOwnerOrAdmin);

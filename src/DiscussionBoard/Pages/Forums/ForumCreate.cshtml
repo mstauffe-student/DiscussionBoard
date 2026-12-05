@@ -1,0 +1,22 @@
+﻿@page "/Forum/Create"
+@model DiscussionBoard.Pages.Forums.ForumCreate
+
+@{
+    ViewData["Title"] = "Create a Forum";
+}
+
+<h2>Create a Thread:</h2>
+<p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+
+<!--post form to allow user to create a new thread. Includes Title and Content.-->
+<form method="post">
+    <label for="name" class="form-label">Name:</label>
+    <input id="name" name="name" type="text" class="form-control" minlength="3" maxlength="160"/>
+
+    <label for="description" class="form-label">Description:</label>
+    <input id="description" name="description" type="text" class="form-control" minlength="1" maxlength="10000"/>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+</form>
+<!--Creates links to go back a page-->
+<br/><a href= "javascript:history.back()">Go back to previous page</a>

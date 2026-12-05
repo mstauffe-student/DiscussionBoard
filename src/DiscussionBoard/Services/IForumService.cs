@@ -11,5 +11,8 @@ namespace DiscussionBoard.Services
     {
       Task<List<Forum>> GetAllAsync();
       Task<Forum?> GetAsync(int id);
+      Task<Forum> AddAsync(Forum forum);
+      Task UpdateAsync(Forum forum);
+      Task<List<Forum>> GetForAuthorsAsync();
     }
 }

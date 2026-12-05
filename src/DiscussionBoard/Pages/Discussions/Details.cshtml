@@ -21,6 +21,10 @@ else
 
 <hr/><p>@ViewData["IfEmpty"]</p> <!--Displays a message if there's nothing to show -->
 <p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+@if (Model.TempData["Message"] != null)
+{
+    <p class="text-success">@TempData["Message"]</p> <!--message for if things go right -->
+}
 
 <!--Creates a list of posts with replies (if any) -->
 @foreach (var replies in Model.ReplyItems)

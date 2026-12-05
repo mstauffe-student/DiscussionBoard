@@ -16,6 +16,7 @@ public class ForumsModel : PageModel
     private readonly IForumService _forums;
 
     public List<Forum> Items { get; private set; } = new();
+    public List<Forum> Authors = new();
 
     /// <summary>
     /// The Forums page, displaying all active forums
@@ -35,6 +36,7 @@ public class ForumsModel : PageModel
     {
         try
         {
+            Authors = await _forums.GetForAuthorsAsync();
             Items = await _forums.GetAllAsync();
         }
         catch (Exception e)

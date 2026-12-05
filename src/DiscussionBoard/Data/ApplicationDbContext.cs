@@ -66,6 +66,10 @@ namespace DiscussionBoard.Data
                     .WithOne(au => au.ApplicationUser)
                     .HasForeignKey(au => au.ApplicationUserId);
 
+               entity.HasMany(dt => dt.Forums)
+                   .WithOne(au => au.ApplicationUser)
+                   .HasForeignKey(au => au.ApplicationUserId);
+
                entity.Property(au => au.DisplayName)
                    .HasDefaultValue("");
 
