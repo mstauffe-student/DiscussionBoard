@@ -1,5 +1,9 @@
 @page "/Forums"
 @model ForumsModel
+@using DiscussionBoard.Authorization
+@using Microsoft.AspNetCore.Authorization
+@inject IApplicationAuthorizationService AuthorizedService
+
 
 @{
     ViewData["Title"] = "Forums";
@@ -17,8 +21,9 @@
             <partial name="/Pages/Forums/_ForumCard.cshtml" model="forum"/>
     }
 </p>
-
-<a href= "/Forum/Create">Create a Forum</a>
-
-
-
+<hr/>
+@if (@Model.UserIsAdmin)
+{
+    <!--Checks if user is allowed to create a forum -->
+    <a href= "/Forum/Create">Create a forum</a>
+}

@@ -5,7 +5,7 @@
     ViewData["Title"] = "Discussion Threads for this Forum";
 }
 
-<h1>Threads of this forum</h1>
+<h1>Threads for '@Model.ForumName' forum</h1>
 <hr/>
 <p>@ViewData["IfEmpty"]</p> <!--Displays a message if there's nothing to show -->
 <p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->

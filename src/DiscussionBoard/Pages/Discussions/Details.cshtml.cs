@@ -22,6 +22,7 @@ namespace DiscussionBoard.Pages.Discussions
         public DiscussionThread? ThreadAuthors;
         public ApplicationUser? CurrentUser;
         private readonly UserManager<ApplicationUser> _userManager;
+        public string ThreadName {get; private set;} = "this";
 
         /// <summary>
         /// default constructor to inject services.
@@ -55,6 +56,12 @@ namespace DiscussionBoard.Pages.Discussions
                 ThreadAuthors = await _post.GetPostThreadAsync(id); //Allows thread to access user data for name and avatar
                 Authors = await _post.GetForAuthorsAsync(); //Allows posts to access user data for name and avatar
                 ReplyItems = PostTreeBuilder.Build(await _post.GetForThreadAsync(id));
+
+                DiscussionThread? name = await _post.GetPostThreadAsync(id);
+                if (name != null)
+                {
+                    ThreadName = name.Title;
+                }
             }
             catch (Exception e)
             {
@@ -108,8 +115,8 @@ namespace DiscussionBoard.Pages.Discussions
             if (content == null || content == string.Empty)
             {
                 //Makes sure a post is actually saying something.
-                TempData["ErrorMessage"] = "Post can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to create post '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 2 characters.",
+                TempData["ErrorMessage"] = "Post can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create post '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, Input.Content, threadOfPost?.Title, forumOfPost?.Name);
                 return RedirectToPage();
             }
@@ -148,7 +155,7 @@ namespace DiscussionBoard.Pages.Discussions
                     return RedirectToPage();
                 }
                 TempData["Message"] = "You have successfully created a post!";
-                _logger.LogInformation("User '{User}' created post '{Content}' in thread '{thread}' in forum '{forum}'.",
+                _logger.LogInformation("User '{User}' successfully created post '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, post.Content, threadOfPost?.Title, forumOfPost?.Name);
             }
 
@@ -195,8 +202,8 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(Input.Content))
             {
                 //Makes sure a reply is actually saying something.
-                TempData["ErrorMessage"] = "Reply can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to create reply '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 2 characters.",
+                TempData["ErrorMessage"] = "Reply can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create reply '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, Input.Content, threadOfReply?.Title, forumOfReply?.Name);
                 return RedirectToPage();
             }
@@ -236,7 +243,7 @@ namespace DiscussionBoard.Pages.Discussions
                     return RedirectToPage();
                 }
                 TempData["Message"] = "You have successfully created a reply!";
-                _logger.LogInformation("User '{User}' created reply '{Content}' in thread '{thread}' in forum '{forum}'.",
+                _logger.LogInformation("User '{User}' successfully created reply '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, reply.Content, threadOfReply?.Title, forumOfReply?.Name);
             }
             return RedirectToPage(new

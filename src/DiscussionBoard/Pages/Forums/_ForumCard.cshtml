@@ -1,7 +1,8 @@
 @model DiscussionBoard.Models.Forum
 @using DiscussionBoard.Authorization
 @using Microsoft.AspNetCore.Authorization
-@inject IApplicationAuthorizationService AuthorizedService
+@using DiscussionBoard.Models
+@inject UserManager<ApplicationUser> UserManager
 
 @{
     string DefaultName = "Unconfigured User";
@@ -40,10 +41,18 @@
                      width="25px" height="25px"/></p>
         }
         <p class="text-secondary">On @Model.CreatedAt.ToString()</p>
-        @if (await AuthorizedService.CanEditAsync(User, Model))
-        {
-            <!--Checks if user is allowed to edit a thread -->
-            <a href= "/Forum/Edit/@Model.Id">Edit this thread</a>
+        @{
+            Boolean userIsAdmin = false;
+            ApplicationUser? currentUser = await UserManager.GetUserAsync(User);
+            if (currentUser != null)
+            {
+                userIsAdmin = await UserManager.IsInRoleAsync(currentUser, ApplicationRoles.Admin);
+            }
+            if (userIsAdmin)
+            {
+                <!--Checks if user is allowed to edit a forum -->
+                <a href= "/Forum/Edit/@Model.Id">Edit this Forum</a>
+            }
         }
 
     </div>

@@ -43,23 +43,22 @@ namespace DiscussionBoard.Pages.Forums
         /// <summary>
         /// Allows a user to add a thread to a forum. Users can only add title and content.
         /// </summary>
-        /// <param name="forumId">id of the thread</param>
         /// <param name="name">thread title to be added</param>
         /// <param name="description">thread content to be added</param>
-        public async Task<IActionResult> OnPostAsync(int forumId, string name, string description)
+        public async Task<IActionResult> OnPostAsync(string name, string description)
         {
-            Forum? forumLog = null; //for logging
-            try
+            if (!ModelState.IsValid)
             {
-                forumLog = await _forums.GetAsync(forumId); //For logging
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                _logger.LogError("Could not load forum for logging.");
-                throw;
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage);
+                string errorList = string.Join(", ", errors);
+
+                TempData["ErrorMessage"] = $"Something went wrong: {errorList}";
+                return RedirectToPage();
             }
 
+            int forumId;
             CurrentUser = await _userManager.GetUserAsync(User);
             if (CurrentUser == null) //Sets up for logging
             {
@@ -76,13 +75,16 @@ namespace DiscussionBoard.Pages.Forums
             if (string.IsNullOrEmpty(description))
             {
                 //Makes sure content is not null.
-                description = "";
+                TempData["ErrorMessage"] = "Name and description can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create forum description '{desc}' that's empty or less than 3 characters.",
+                    CurrentUser.DisplayName, description);
+                return RedirectToPage();
             }
             if (string.IsNullOrEmpty(name))
             {
                 //Makes sure the title has a name.
-                TempData["ErrorMessage"] = "Name and description can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to create forum name '{name}' that's empty or less than 2 characters.",
+                TempData["ErrorMessage"] = "Name and description can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create forum name '{name}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, name);
                 return RedirectToPage();
             }
@@ -110,22 +112,21 @@ namespace DiscussionBoard.Pages.Forums
                 try
                 {
                     await _forums.AddAsync(forum);
+                    forumId = forum.Id;
                 }
                 catch (Exception e)
                 {
                     //Hopefully catches if there's a database issue
                     Console.WriteLine(e.Message);
                     TempData["ErrorMessage"] = "Something went wrong. Couldn't add this forum. " + e.Message;
-                    _logger.LogError("Could not add thread! User '{User}' failed to add forum with name '{Name}' and content '{Desc}'. {ErrorMessage}"
+                    _logger.LogError("Could not add thread! User '{User}' failed to add forum with name '{Name}' and description '{Desc}'. {ErrorMessage}"
                         ,CurrentUser.DisplayName, name, description, e.Message);
                     return RedirectToPage();
                 }
-
-                TempData["Message"] = "You have successfully created a forum!";
-                _logger.LogInformation("User '{User}' created forum with name '{name}' and content '{Desc}'.",
+                _logger.LogInformation("User '{User}' successfully created forum with name '{name}' and description '{Desc}'.",
                     CurrentUser.DisplayName, name, description);
             }
-            return RedirectToPage();
+            return RedirectToPage(nameof(Details), new {id = forumId});
         }
     }
 }

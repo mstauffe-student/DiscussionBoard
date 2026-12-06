@@ -77,13 +77,16 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(content))
             {
                 //Makes sure content is not null.
-                content = "";
+                TempData["ErrorMessage"] = "Content can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create thread content '{content}' in forum '{forum}' that's empty or less than 3 characters.",
+                    CurrentUser.DisplayName, content, forumOfThread?.Name);
+                return RedirectToPage();
             }
             if (string.IsNullOrEmpty(title))
             {
                 //Makes sure the title has a name.
-                TempData["ErrorMessage"] = "Title and content can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to create thread title '{title}' in forum '{forum}' that's empty or less than 2 characters.",
+                TempData["ErrorMessage"] = "Title can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to create thread title '{title}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, title, forumOfThread?.Name);
                 return RedirectToPage();
             }
@@ -125,10 +128,10 @@ namespace DiscussionBoard.Pages.Discussions
                 }
 
                 TempData["Message"] = "You have successfully created a thread!";
-                _logger.LogInformation("User '{User}' created thread with title '{Title}' and content '{Content}' in forum '{forum}'.",
+                _logger.LogInformation("User '{User}' successfully created thread with title '{Title}' and content '{Content}' in forum '{forum}'.",
                     CurrentUser.DisplayName, title, content, forumOfThread?.Name);
             }
-            return RedirectToPage();
+            return RedirectToPage(nameof(Details), new {id = threadId});
         }
     }
 }

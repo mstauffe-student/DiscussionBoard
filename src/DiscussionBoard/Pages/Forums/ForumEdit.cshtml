@@ -1,0 +1,34 @@
+﻿@page "/Forum/Edit/{forumId}"
+@model DiscussionBoard.Pages.Forums.ForumEdit
+
+@{
+    ViewData["Title"] = "Edit a Forum";
+}
+<h2>Edit this Forum:</h2>
+<p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+@if (Model.TempData["Message"] != null)
+{
+    <p class="text-success">@TempData["Message"]</p> <!--message for if things go right -->
+}
+
+<h6 class="fw-bold">Old name:</h6>
+<p>@Model.Forum?.Name</p>
+<h6 class="fw-bold">Old description:</h6>
+<p>@Model.Forum?.Description</p>
+
+
+<!--post form to allow user to edit a thread. Includes ThreadName, Title, and Content.
+ThreadName is the name of the thread the user wants to change. I figured asking for the thread id
+wouldn't be a good idea for security, and an average user is unlikely to know that.-->
+<hr/><form method="post">
+    <label asp-for="Input.Name" class="form-label">Enter a new name:</label>
+    <input asp-for="Input.Name" name="Input.Name" type="text" class="form-control" minlength="3" maxlength="160"/>
+
+    <label asp-for="Input.Description" class="form-label">Enter new description:</label>
+    <input asp-for="Input.Description" name="Input.Description" type="text" class="form-control" minlength="3" maxlength="10000"/>
+    <br/><button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+<!--Creates links to go back a page or all the way back to forums -->
+<br/><a href= "/Forums">Go back to Forums page</a>
+<br/><a href= "javascript:history.back()">Go back to previous page</a>

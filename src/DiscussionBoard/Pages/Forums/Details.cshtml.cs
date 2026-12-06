@@ -13,6 +13,7 @@ namespace DiscussionBoard.Pages.Forums
         private readonly IDiscussionThreadService _threads;
         public List<DiscussionThread> Items { get; private set; } = [];
         public int ForumId {get; private set;}
+        public string ForumName {get; private set;} = "this";
         public List<DiscussionThread> Authors = new();
 
 
@@ -37,11 +38,17 @@ namespace DiscussionBoard.Pages.Forums
                 Authors = await _threads.GetForAuthorsAsync(); //Lets the thread access user's display name and avatar
                 Items = await _threads.GetForForumAsync(id);
                 ForumId = id;
+
+                Forum name = await _threads.GetThreadForumAsync(id);
+                if (name != null)
+                {
+                    ForumName = name.Name;
+                }
             }
             catch (Exception e)
             {
                 TempData["ErrorMessage"] = "Sorry, but something went wrong." + e.Message;
-                _logger.LogError($"Items failure in Forum/Details. {e.Message}");
+                _logger.LogError("Items failure in Forum/Details: {errors}", e.Message);
                 throw;
             }
             if (Items == null || Items.Count == 0)

@@ -19,10 +19,9 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly IDiscussionThreadService _threads;
         private readonly ILogger<ThreadEditModel> _logger;
         private readonly IApplicationAuthorizationService _auth;
-        [BindProperty]
-        public DiscussionEditViewModel Input { get; set; } = new();
+        [BindProperty] public DiscussionEditViewModel Input { get; set; } = new();
 
-        public DiscussionBase? thread;
+        public DiscussionBase? Thread;
 
         private readonly UserManager<ApplicationUser> _userManager;
         public ApplicationUser? CurrentUser;
@@ -34,7 +33,8 @@ namespace DiscussionBoard.Pages.Discussions
         /// <param name="logger">Logging provider</param>
         /// <param name="userManager">Service to manage users</param>
         /// <param name="auth">Service to manage authorization</param>
-        public ThreadEditModel(IDiscussionThreadService threads, ILogger<ThreadEditModel> logger, IApplicationAuthorizationService auth,
+        public ThreadEditModel(IDiscussionThreadService threads, ILogger<ThreadEditModel> logger,
+            IApplicationAuthorizationService auth,
             UserManager<ApplicationUser> userManager)
         {
             _threads = threads;
@@ -57,16 +57,17 @@ namespace DiscussionBoard.Pages.Discussions
                 _logger.LogWarning("An unauthorized user tried to edit a thread!");
                 return RedirectToPage();
             }
+
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
             }
 
-            thread = null;
+            Thread = null;
             try
             {
-                thread = await _threads.GetAsync(threadId); //Loads thread to be edited
-                if (thread == null)
+                Thread = await _threads.GetAsync(threadId); //Loads thread to be edited
+                if (Thread == null)
                 {
                     _logger.LogWarning("User '{User}' tried to edit a thread but the thread was not valid!",
                         CurrentUser.DisplayName);
@@ -98,21 +99,22 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a thread '{thread}'! Within in forum '{forum}'",
-                    thread.Title, forumOfThread?.Name);
+                    Thread.Title, forumOfThread?.Name);
                 return Forbid();
             }
 
-            var isAuthorized = await _auth.CanEditAsync(user, thread); //Makes sure the active user is allowed to edit the thread
+            var isAuthorized =
+                await _auth.CanEditAsync(user, Thread); //Makes sure the active user is allowed to edit the thread
             if (!isAuthorized)
             {
                 TempData["ErrorMessage"] = "You are not authorized to edit that thread.";
-                _logger.LogWarning("User '{User}' tried to edit a thread but is not authorized to edit that thread '{thread}'! Within forum '{forum}'",
-                     CurrentUser.DisplayName, thread.Title, forumOfThread.Name);
+                _logger.LogWarning(
+                    "User '{User}' tried to edit a thread but is not authorized to edit that thread '{thread}'! Within forum '{forum}'",
+                    CurrentUser.DisplayName, Thread.Title, forumOfThread.Name);
                 return Forbid();
             }
 
             return Page();
-
         }
 
         /// <summary>
@@ -131,16 +133,17 @@ namespace DiscussionBoard.Pages.Discussions
                 _logger.LogWarning("An unauthorized user tried to edit a thread!");
                 return RedirectToPage();
             }
+
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
             }
 
-            thread = null;
+            Thread = null;
             try
             {
-                thread = await _threads.GetAsync(threadId); //Loads thread again to make sure it's still ok
-                if (thread == null)
+                Thread = await _threads.GetAsync(threadId); //Loads thread again to make sure it's still ok
+                if (Thread == null)
                 {
                     _logger.LogWarning("User '{user}' tried to edit a thread but the thread was not valid!",
                         CurrentUser.DisplayName);
@@ -172,47 +175,54 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a thread '{thread}'! Within in forum '{forum}'",
-                    thread.Title, forumOfThread?.Name);
+                    Thread.Title, forumOfThread?.Name);
                 return Forbid();
             }
-            var isAuthorized = await _auth.CanEditAsync(validUser, thread); //Makes sure the active user is allowed to edit the thread
+
+            var isAuthorized =
+                await _auth.CanEditAsync(validUser, Thread); //Makes sure the active user is allowed to edit the thread
             if (!isAuthorized)
             {
                 TempData["ErrorMessage"] = "You are not authorized to edit that thread.";
-                _logger.LogWarning("User '{User}' tried to edit a thread but is not authorized to edit that thread '{thread}'! Within forum '{forum}'",
-                    CurrentUser.DisplayName, thread.Title, forumOfThread.Name);
+                _logger.LogWarning(
+                    "User '{User}' tried to edit a thread but is not authorized to edit that thread '{thread}'! Within forum '{forum}'",
+                    CurrentUser.DisplayName, Thread.Title, forumOfThread.Name);
                 return Forbid();
             }
 
             if (string.IsNullOrEmpty(Input.Content))
             {
                 //Makes sure content is not null.
-                TempData["ErrorMessage"] = "Content can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to edit thread content '{old}' to new thread content '{new}' in forum '{forum}', but content was empty or less than 2 characters.",
-                    CurrentUser.DisplayName, thread.Content, Input.Content, forumOfThread?.Name);
-                return Page();
-            }
-            if (string.IsNullOrEmpty(Input.Title))
-            {
-                //Makes sure the title has a name.
-                TempData["ErrorMessage"] = "Title can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to edit thread title '{old}' to new thread title '{new}' in forum '{forum}', but title was empty or less than 2 characters.",
-                    CurrentUser.DisplayName, thread.Title, Input.Title, forumOfThread?.Name);
+                TempData["ErrorMessage"] = "Content can't be empty or less than 3 characters.";
+                _logger.LogWarning(
+                    "User '{User}' tried to edit thread content '{old}' to new thread content '{new}' in forum '{forum}', but content was empty or less than 3 characters.",
+                    CurrentUser.DisplayName, Thread.Content, Input.Content, forumOfThread?.Name);
                 return Page();
             }
 
-            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier); //validates user again to get their id for the update
+            if (string.IsNullOrEmpty(Input.Title))
+            {
+                //Makes sure the title has a name.
+                TempData["ErrorMessage"] = "Title can't be empty or less than 3 characters.";
+                _logger.LogWarning(
+                    "User '{User}' tried to edit thread title '{old}' to new thread title '{new}' in forum '{forum}', but title was empty or less than 3 characters.",
+                    CurrentUser.DisplayName, Thread.Title, Input.Title, forumOfThread?.Name);
+                return Page();
+            }
+
+            string userId =
+                User.FindFirstValue(ClaimTypes.NameIdentifier); //validates user again to get their id for the update
             if (userId == null)
             {
                 TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a thread '{thread}'! Within in forum '{forum}'",
-                    thread.Title, forumOfThread?.Name);
+                    Thread.Title, forumOfThread?.Name);
                 return Forbid();
             }
 
-            string oldThreadTitle = thread.Title;
-            string? oldThreadContent = thread.Content;
-            DiscussionThread updatedthread = new DiscussionThread
+            string oldThreadTitle = Thread.Title;
+            string? oldThreadContent = Thread.Content;
+            DiscussionThread updatedThread = new DiscussionThread
             {
                 Title = Input.Title,
                 Content = Input.Content,
@@ -221,22 +231,28 @@ namespace DiscussionBoard.Pages.Discussions
             };
             try
             {
-                await _threads.UpdateAsync(updatedthread);
+                await _threads.UpdateAsync(updatedThread);
             }
             catch (Exception e)
             {
                 //Hopefully catches if there's a database issue
                 Console.WriteLine(e.Message);
-                TempData["ErrorMessage"] = "Something went wrong. Couldn't edit this. " + e.Message;
-                _logger.LogError("Could not edit thread! User '{User}' failed to edit thread title '{OldTitle}' and content '{OldContent}' to title '{Title}' and content '{Content}' in forum '{forum}'. {ErrorMessage}"
-                    ,CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedthread?.Title, updatedthread?.Content, forumOfThread?.Name, e.Message);
+                ViewData["ErrorMessage"] = "Something went wrong. Couldn't edit this. " + e.Message;
+                _logger.LogError(
+                    "Could not edit thread! User '{User}' failed to edit thread title '{OldTitle}' and content '{OldContent}' to title '{Title}' and content '{Content}' in forum '{forum}'. {ErrorMessage}"
+                    , CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedThread?.Title,
+                    updatedThread?.Content, forumOfThread?.Name, e.Message);
                 return RedirectToPage();
             }
-            TempData["Message"] = "You have successfully edited a thread!";
-            _logger.LogInformation("User '{User}' edited thread title '{OldTitle}' and content '{OldContent}' to title '{Title}' and content '{Content}' in forum '{forum}'"
-                ,CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedthread?.Title, updatedthread?.Content, forumOfThread?.Name);
-            return RedirectToPage();
+
+            ViewData["Message"] = "You have successfully edited a thread!";
+            _logger.LogInformation(
+                "User '{User}' successfully edited thread title '{OldTitle}' and content '{OldContent}' to title '{Title}' and content '{Content}' in forum '{forum}'"
+                , CurrentUser.DisplayName, oldThreadTitle, oldThreadContent, updatedThread?.Title,
+                updatedThread?.Content, forumOfThread?.Name);
+
+            Forum forum = await _threads.GetThreadForumAsync(threadId);
+            return RedirectToPage("/Forums/Details", new { id = forumOfThread?.Id });
         }
     }
 }
-

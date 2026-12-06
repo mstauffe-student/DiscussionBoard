@@ -80,7 +80,6 @@ namespace DiscussionBoard.Services
                 // _logger.LogError($"Couldn't add DiscussionThread {thread}, {e.Message}");
                 throw;
             }
-
         }
 
         /**

@@ -50,7 +50,7 @@
             <form method="post" asp-page-handler="Reply" asp-route-threadId="@Model.Post.DiscussionThreadId" class="mt-2">
                 <input type="hidden" name="Input.ParentPostId" value="@Model.Post.Id" />
                 <label for="reply-@Model.Post.Id">Your reply</label>
-                <textarea id="reply-@Model.Post.Id" name="Input.Content" class="form-control" required maxlength="10000"></textarea>
+                <textarea id="reply-@Model.Post.Id" name="Input.Content" class="form-control" minlength="3" required maxlength="10000"></textarea>
                 <button type="submit" class="btn btn-primary btn-sm mt-2">Post reply</button>
             </form>
         </details>

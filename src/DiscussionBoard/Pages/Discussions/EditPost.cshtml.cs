@@ -200,8 +200,8 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(Input.Content))
             {
                 //Makes sure content is not null.
-                TempData["ErrorMessage"] = "Content can't be empty or less than 2 characters.";
-                _logger.LogWarning("User '{User}' tried to edit post/reply '{post}' to new post/reply '{new}' in thread '{thread}' in forum '{forum}', but it was empty or less than 2 characters.",
+                TempData["ErrorMessage"] = "Content can't be empty or less than 3 characters.";
+                _logger.LogWarning("User '{User}' tried to edit post/reply '{post}' to new post/reply '{new}' in thread '{thread}' in forum '{forum}', but it was empty or less than 3 characters.",
                     CurrentUser.DisplayName, post.Content, Input.Content,  threadOfPostEdit?.Content, forumOfPostEdit?.Name);
                 return Page();
             }
@@ -238,7 +238,7 @@ namespace DiscussionBoard.Pages.Discussions
                 return RedirectToPage();
             }
             TempData["Message"] = "You have successfully edited a post/reply!";
-            _logger.LogInformation("User '{User}' edited post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'.",
+            _logger.LogInformation("User '{User}' successfully edited post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'.",
                 CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
             return RedirectToPage();
         }

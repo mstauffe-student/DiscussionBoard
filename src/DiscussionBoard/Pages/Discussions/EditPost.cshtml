@@ -20,7 +20,7 @@ ThreadName is the name of the thread the user wants to change. I figured asking 
 wouldn't be a good idea for security, and an average user is unlikely to know that.-->
 <hr/><form method="post">
     <label asp-for="Input.Content" class="form-label">Enter new content:</label>
-    <input asp-for="Input.Content" name="Input.Content" type="text" class="form-control" minlength="1" maxlength="10000"/>
+    <input asp-for="Input.Content" name="Input.Content" type="text" class="form-control" minlength="3" maxlength="10000"/>
     <br/><button type="submit" class="btn btn-primary">Submit</button>
 </form>
 
