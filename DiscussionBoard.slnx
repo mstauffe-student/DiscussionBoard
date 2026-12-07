@@ -1,5 +1,10 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
   <Folder Name="/src/">
+    <File Path=".dockerignore" />
+    <File Path="Dockerfile" />
     <Project Path="src/DiscussionBoard/DiscussionBoard.csproj" />
   </Folder>
   <Folder Name="/tests/">

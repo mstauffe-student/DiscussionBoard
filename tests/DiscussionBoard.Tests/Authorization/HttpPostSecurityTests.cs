@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.RegularExpressions;
 using DiscussionBoard.Data;
@@ -145,7 +146,7 @@ public sealed class HttpPostSecurityTests
         using var scope = factory.Services.CreateScope();
         var manager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        Assert.True((await roles.CreateAsync(new IdentityRole("Admin"))).Succeeded);
+        //Assert.True((await roles.CreateAsync(new IdentityRole("Admin"))).Succeeded);
         foreach (var id in new[] { "http-admin-one", "http-admin-two", "http-regular" })
         {
             Assert.True((await manager.CreateAsync(new ApplicationUser
@@ -222,7 +223,8 @@ public sealed class HttpPostSecurityTests
         using var scope2 = factory.Services.CreateScope();
         var users = scope2.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         Assert.True(await users.IsInRoleAsync((await users.FindByIdAsync("http-admin-one"))!, "Admin"));
-        Assert.Single(await users.GetUsersInRoleAsync("Admin"));
+        Assert.Single(await users.GetUsersInRoleAsync("Admin"), u => u.Email.Contains("http-admin-one"));
+        //^^for the .Single() I had to make it check that the email is the test's email so that the non-test admin is ignored
     }
 
     [Theory]

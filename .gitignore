@@ -6,6 +6,10 @@
 .idea/
 *.sln.iml
 
+# Environment variables
+.env
+**/.env
+
 # Local databases are generated state
 *.db
 *.db-shm
