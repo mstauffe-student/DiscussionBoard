@@ -41,7 +41,7 @@ namespace DiscussionBoard.Pages
         public string Message {get; set;} = string.Empty;
 
         /// <summary>
-        /// The Recycle page setup.
+        /// The Recycle page setup constructor.
         /// </summary>
         /// <param name="forum">Service to manage forum</param>
         /// <param name="thread">Service to manage threads</param>
@@ -68,7 +68,7 @@ namespace DiscussionBoard.Pages
         public async Task<IActionResult> OnGetAsync()
         {
             CurrentUser = await _userManager.GetUserAsync(User);
-            if (CurrentUser == null) //Sets up for logging
+            if (CurrentUser == null)
             {
                 //Stops an unauthorized user from making a post.
                 return RedirectToPage();
@@ -80,7 +80,6 @@ namespace DiscussionBoard.Pages
                 {
                     DeletedForums = await _forum.GetAllDeletedAsync();
                 }
-
                 List<DiscussionThread> threads = await _thread.GetAllDeletedAsync();
                 foreach (DiscussionThread thread in threads)
                 {
@@ -117,7 +116,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows a forum to be restored from deletion.
+        /// Allows a forum to be restored from deletion on button press 'restore'. Admin only.
         /// </summary>
         public async Task<IActionResult> OnPostForumRestoreAsync()
         {
@@ -135,6 +134,14 @@ namespace DiscussionBoard.Pages
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
+            }
+            UserIsAdmin = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //checks if chosen user is an admin
+            if (!UserIsAdmin)
+            {
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried to restore a forum '{forum}' in Recycle page",
+                    logThread?.Name);
+                return RedirectToPage();
             }
 
             Forum? forum = await _forum.GetAsync(Input.ForumId);
@@ -172,7 +179,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows all forums to be restored from deletion.
+        /// Allows all forums to be restored from deletion on button press 'restore all'. Admin Only!
         /// </summary>
          public async Task<IActionResult> OnPostRestoreAllForumsAsync()
         {
@@ -187,6 +194,13 @@ namespace DiscussionBoard.Pages
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
+            }
+            UserIsAdmin = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //checks if chosen user is an admin
+            if (!UserIsAdmin)
+            {
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried to restore all forums in Recycle page");
+                return RedirectToPage();
             }
             try
             {
@@ -209,7 +223,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows a thread to be restored from deletion.
+        /// Allows a thread to be restored from deletion on button press 'restore'.
         /// </summary>
         public async Task<IActionResult> OnPostThreadRestoreAsync()
         {
@@ -228,14 +242,12 @@ namespace DiscussionBoard.Pages
             {
                 CurrentUser.DisplayName = "Unconfigured User";
             }
-
             DiscussionThread? thread = await _thread.GetAsync(Input.ThreadId);
             if (thread == null)
             {
                 ErrorMessage = "No threads to remove!";
                 return RedirectToPage();
             }
-
             DiscussionThread restoreThread = new DiscussionThread
             {
                 Title = thread.Title,
@@ -264,7 +276,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows all threads to be restored from deletion.
+        /// Allows all threads to be restored from deletion on button press 'restore all'. Admin Only.
         /// </summary>
         public async Task<IActionResult> OnPostRestoreAllThreadsAsync()
         {
@@ -279,6 +291,13 @@ namespace DiscussionBoard.Pages
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
+            }
+            UserIsAdmin = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //checks if chosen user is an admin
+            if (!UserIsAdmin)
+            {
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried to restore all threads in Recycle page");
+                return RedirectToPage();
             }
             try
             {
@@ -301,7 +320,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows a post to be restored from deletion.
+        /// Allows a post to be restored from deletion on button press 'restore'.
         /// </summary>
          public async Task<IActionResult> OnPostPostRestoreAsync()
         {
@@ -356,7 +375,7 @@ namespace DiscussionBoard.Pages
         }
 
         /// <summary>
-        /// Allows a posts to be restored from deletion.
+        /// Allows a posts to be restored from deletion on button press 'restore all'. Admin only.
         /// </summary>
         public async Task<IActionResult> OnPostRestoreAllPostsAsync()
         {
@@ -371,6 +390,13 @@ namespace DiscussionBoard.Pages
             if (string.IsNullOrEmpty(CurrentUser.DisplayName))
             {
                 CurrentUser.DisplayName = "Unconfigured User";
+            }
+            UserIsAdmin = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //checks if chosen user is an admin
+            if (!UserIsAdmin)
+            {
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried to restore all posts in Recycle page");
+                return RedirectToPage();
             }
             try
             {

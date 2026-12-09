@@ -91,6 +91,8 @@ namespace DiscussionBoard
                 });
 
                 var app = builder.Build();
+
+                //bootstrap admin setup just in case:
                 // if (args.Contains("--bootstrap-admin", StringComparer.OrdinalIgnoreCase))
                 // {
                 //     if (!app.Environment.IsDevelopment())
@@ -102,6 +104,7 @@ namespace DiscussionBoard
                 //     return;
                 // }
 
+                //Ip logging:
                 // app.Use(async (context, next) =>
                 // {
                 //     app.Logger.LogInformation(
@@ -214,7 +217,8 @@ namespace DiscussionBoard
                     }
                 }
 
-            // Configure the HTTP request pipeline.
+                //For https stuff nut interferes with Docker:
+             // Configure the HTTP request pipeline.
              // if (app.Environment.IsDevelopment())
              // {
              //     app.UseMigrationsEndPoint();
@@ -226,11 +230,11 @@ namespace DiscussionBoard
              //     // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
              //    // app.UseHsts();
              // }
-
             //app.UseHttpsRedirection();
 
             app.UseRouting();
 
+            //CPS protection:
             app.UseCsp(options => options
                 .DefaultSources(s => s.Self())
                 .ScriptSources(s => s.Self())

@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DiscussionBoard.Services
 {
-    /**
-     * Interface for ForumService for dependency injection.
-     */
+    /// <summary>
+    /// Class to allow injection for ForumService.
+    /// </summary>
     public interface IForumService
     {
       Task<List<Forum>> GetAllAsync();

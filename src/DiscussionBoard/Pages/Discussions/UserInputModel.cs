@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DiscussionBoard.Pages.Discussions
 {
+    /// <summary>
+    /// Helper for users input for threads
+    /// </summary>
     public class UserInputModel
     {
         [MaxLength(160, ErrorMessage = "Title cannot exceed 160 characters")]

@@ -5,26 +5,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DiscussionBoard.Services
 {
-    /**
-     * Class to allow database services/features for Forums.
-     */
+    /// <summary>
+    /// Class to allow database services/features for Forums.
+    /// </summary>
     public class ForumService : IForumService
     {
         private readonly ApplicationDbContext _context;
 
-        /**
-         * constructor to allow ApplicationDbContext and ILogger to be injected.
-         * <param name="context">DbContext to inject</param>
-         * <param name="logger">logger to inject</param>
-         */
+        /// <summary>
+        /// constructor to allow ApplicationDbContext to be injected.
+        /// </summary>
+        /// <param name="context">DbContext to inject</param>
         public ForumService(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        /**
-         * Gives a list of all Forums that aren't deleted.
-         */
+        /// <summary>
+        /// Gives a list of all non-deleted forums.
+        /// </summary>
         public async Task<List<Forum>> GetAllAsync()
         {
             try
@@ -42,9 +41,9 @@ namespace DiscussionBoard.Services
 
         }
 
-        /**
-         * Gets all deleted forums and puts it in a list.
-         */
+        /// <summary>
+        /// Gets all deleted forums and puts it in a list.
+        /// </summary>
         public async Task<List<Forum>> GetAllDeletedAsync()
         {
             try
@@ -61,16 +60,15 @@ namespace DiscussionBoard.Services
             }
         }
 
-        /**
-        * Allows soft deletion of a forum. Gives a deleted on and deleted by for it too.
-        * <param name="forum">the forum to be removed</param>
-        */
+        /// <summary>
+        /// Allows soft deletion of a forum. Gives a deleted on and deleted by for it too.
+        /// </summary>
+        /// <param name="forum">the forum to be removed</param>
         public async Task RemoveAsync(Forum forum)
         {
             var update = await _context.Forums.FindAsync(forum.Id);
             if (update == null)
             {
-                // _logger.LogError("Couldn't find that thread");
                 throw new KeyNotFoundException();
             }
             update.IsDeleted = true;
@@ -85,21 +83,19 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Allows a deleted forum to be restored. Clears deleted on and deleted by for it too.
-         * <param name="forum">the forum to be restored</param>
-         */
+        /// <summary>
+        /// Allows a deleted forum to be restored. Clears deleted on and deleted by for it too.
+        /// </summary>
+        /// <param name="forum">the forum to be restored</param>
         public async Task RestoreAsync(Forum forum)
         {
             var update = await _context.Forums.FindAsync(forum.Id);
             if (update == null)
             {
-                // _logger.LogError("Couldn't find that thread");
                 throw new KeyNotFoundException();
             }
             update.IsDeleted = false;
@@ -114,14 +110,13 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Allows all deleted forums to be restored. Clears deleted on and deleted by for it too.
-         */
+        /// <summary>
+        /// Allows all deleted forums to be restored. Clears deleted on and deleted by for it too.
+        /// </summary>
         public async Task RestoreAllAsync()
         {
             var deletedForums = await _context.Forums
@@ -142,15 +137,14 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Gets 1 forum based on its id.
-         * <param name="id">id of a forum</param>
-         */
+        /// <summary>
+        /// Gets 1 forum based on its id.
+        /// </summary>
+        /// <param name="id">id of a forum</param>
         public async Task<Forum?> GetAsync(int id)
         {
             try
@@ -161,16 +155,15 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't get DiscussionThread with id {id}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Adds a forum. When used for Page Models, only Description and Name should be allowed to be named by
-         * a user. The rest should be generated behind the scenes.
-         * <param name="forum">the new forum to be added to the database</param>
-         */
+        /// <summary>
+        /// Adds a forum. When used for Page Models, only Description and Name should be allowed to be named by
+        /// a user. The rest should be generated behind the scenes.
+        /// </summary>
+        ///<param name="forum">the new forum to be added to the database</param>
         public async Task<Forum> AddAsync(Forum forum)
         {
             try
@@ -182,16 +175,15 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't add DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-        * Updates a forum. Only Description and Name should be allowed to be edited by
-        * a user. The rest should be generated behind the scenes.
-        * <param name="forum">the forum to be changed</param>
-        */
+        /// <summary>
+        /// Updates a forum. Only Description and Name should be allowed to be edited by
+        /// a user. The rest should be generated behind the scenes.
+        /// </summary>
+        /// <param name="forum">the forum to be changed</param>
         public async Task UpdateAsync(Forum forum)
         {
             var update = await _context.Forums.FindAsync(forum.Id);
@@ -216,9 +208,9 @@ namespace DiscussionBoard.Services
             }
         }
 
-        /**
-         * Allows the Forums Index page to access user info like display name and avatar.
-         */
+        /// <summary>
+        /// Allows the Forums Index page to access user info like display name and avatar.
+        /// </summary>
         public async Task<List<Forum>> GetForAuthorsAsync()
         {
             var forums = new List<Forum>();

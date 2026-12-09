@@ -7,29 +7,26 @@ using Microsoft.EntityFrameworkCore;
 namespace DiscussionBoard.Services
 
 {
-    /**
-     * Class to allow database services/features for Discussion threads.
-     */
+    /// <summary>
+    ///Class to allow database services/features for Discussion threads.
+    /// </summary>
     public class DiscussionThreadService : IDiscussionThreadService
     {
         private readonly ApplicationDbContext _context;
-        //private readonly ILogger<DiscussionThreadService> _logger;
-        //TODO: can't add logging right now because it causes a test to fail. Maybe add later.
 
-        /**
-         * constructor to allow ApplicationDbContext and ILogger to be injected.
-         * <param name="context">DbContext to inject</param>
-         * <param name="logger">logger to inject</param>
-         */
+        /// <summary>
+        ///constructor to allow ApplicationDbContext to be injected.
+        /// </summary>
+        /// <param name="context">DbContext to inject</param>
         public DiscussionThreadService(ApplicationDbContext context)
         {
             _context = context;
             //_logger = logger;
         }
 
-        /**
-         * Gets all not deleted threads and puts it in a list.
-         */
+        /// <summary>
+        /// Gives a list of all non-deleted threads.
+        /// </summary>
         public async Task<List<DiscussionThread>> GetAllAsync()
         {
             try
@@ -47,9 +44,9 @@ namespace DiscussionBoard.Services
             }
         }
 
-        /**
-         * Gets users, forums, threads, and posts and puts it in a list for the page.
-         */
+         /// <summary>
+        /// Gives a list of all deleted threads.
+        /// </summary>
         public async Task<List<DiscussionThread>> GetAllDeletedAsync()
         {
             try
@@ -66,10 +63,10 @@ namespace DiscussionBoard.Services
             }
         }
 
-        /**
-         * Gets 1 thread based on its id.
-         * <param name="id">id of a thread</param>
-         */
+        /// <summary>
+        /// Gets 1 thread based on its id.
+        /// </summary>
+        ///<param name="id">id of a thread</param>
         public async Task<DiscussionThread?> GetAsync(int id)
         {
             try
@@ -80,15 +77,14 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-               // _logger.LogError($"Couldn't get DiscussionThread with id {id}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Gets a list of threads based on its forum id.
-         * <param name="forumId">id of a thread's forumId</param>
-         */
+        /// <summary>
+        /// Gets a list of threads based on its forum id.
+        /// </summary>
+        /// <param name="forumId">id of a thread's forumId</param>
         public async Task<List<DiscussionThread>> GetForForumAsync(int forumId)
         {
             try
@@ -102,16 +98,15 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-              // _logger.LogError($"Couldn't get DiscussionThread Forum with id {forumId}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Adds a thread. When used for Page Models, only Content and Title should be allowed to be named by
-         * a user. The rest should be generated behind the scenes.
-         * <param name="thread">the new thread to be added to the database</param>
-         */
+        /// <summary>
+        /// Adds a threads. When used for Page Models, only Content and Title should be allowed to be named by
+        /// a user. The rest should be generated behind the scenes.
+        /// </summary>
+        ///<param name="thread">the new thread to be added to the database</param>
         public async Task<DiscussionThread> AddAsync(DiscussionThread thread)
         {
             try
@@ -123,22 +118,20 @@ namespace DiscussionBoard.Services
             catch (DbException e)
             {
                 Console.WriteLine(e);
-               // _logger.LogError($"Couldn't add DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Updates a thread. Only Content and Title should be allowed to be edited by
-         * a user. The rest should be generated behind the scenes.
-         * <param name="thread">the thread to be changed</param>
-         */
+        /// <summary>
+        /// Updates a thread. Only Content and Title should be allowed to be edited by
+        /// a user. The rest should be generated behind the scenes.
+        /// </summary>
+        /// <param name="thread">the thread to be changed</param>
         public async Task UpdateAsync(DiscussionThread thread)
         {
             var update = await _context.DiscussionThreads.FindAsync(thread.Id);
             if (update == null)
             {
-               // _logger.LogError("Couldn't find that thread");
                 throw new KeyNotFoundException();
             }
             update.Title =  thread.Title;
@@ -152,21 +145,19 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-               // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Allows soft deletion of a thread. Gives a deleted on and deleted by for it too.
-         * <param name="thread">the thread to be removed</param>
-         */
+        /// <summary>
+        /// Allows soft deletion of a thread. Gives a deleted on and deleted by for it too.
+        /// </summary>
+        /// <param name="thread">the thread to be removed</param>
         public async Task RemoveAsync(DiscussionThread thread)
         {
             var update = await _context.DiscussionThreads.FindAsync(thread.Id);
             if (update == null)
             {
-                // _logger.LogError("Couldn't find that thread");
                 throw new KeyNotFoundException();
             }
             update.IsDeleted = true;
@@ -181,21 +172,19 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Allows a deleted thread to be restored. Clears deleted on and deleted by for it too.
-         * <param name="thread">the thread to be restored</param>
-         */
+        /// <summary>
+        /// Allows a deleted thread to be restored. Clears deleted on and deleted by for it too.
+        /// </summary>
+        /// <param name="thread">the thread to be restored</param>
         public async Task RestoreAsync(DiscussionThread thread)
         {
             var update = await _context.DiscussionThreads.FindAsync(thread.Id);
             if (update == null)
             {
-                // _logger.LogError("Couldn't find that thread");
                 throw new KeyNotFoundException();
             }
             update.IsDeleted = false;
@@ -210,14 +199,13 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-        /**
-         * Allows all deleted threads to be restored. Clears deleted on and deleted by for it too.
-         */
+        /// <summary>
+        /// Allows all deleted threads to be restored. Clears deleted on and deleted by for it too.
+        /// </summary>
         public async Task RestoreAllAsync()
         {
             var deletedThreads = await _context.DiscussionThreads
@@ -238,15 +226,13 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
                 throw;
             }
         }
 
-
-        /**
-         * Allows the Forums/Details page to access user info like display name and avatar from a thread.
-         */
+        /// <summary>
+        /// Allows a page to access user info like display name and avatar from a thread.
+        /// </summary>
         public async Task<List<DiscussionThread>> GetForAuthorsAsync()
         {
             var threads = new List<DiscussionThread>();
@@ -259,15 +245,15 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't get Post with id {threadId}, {e.Message}");
                 throw;
             }
 
             return threads;
         }
 
-        ///<summary>Gets a forum on a thread's forumId. Why is this here? It allows the Discussions/Details page to
-        /// use stuff from a forum without me having to inject another service to that page.</summary>
+        ///<summary>Gets a forum on a thread's forumId. It a page to
+        /// use stuff from a forum without having to inject another service to that page.
+        /// </summary>
         /// <param name="id">id of a thread's forumId</param>
         public async Task<Forum> GetThreadForumAsync(int id)
         {
@@ -279,7 +265,6 @@ namespace DiscussionBoard.Services
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                // _logger.LogError($"Couldn't get Post with id {threadId}, {e.Message}");
                 throw;
             }
 

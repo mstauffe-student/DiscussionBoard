@@ -79,6 +79,7 @@ public class IndexModel : PageModel
             }
             catch (Exception e)
             {
+                _logger.LogWarning("Something went wrong loading stats: {e}", e.Message);
                 Console.WriteLine(e);
                 throw;
                 return Page();

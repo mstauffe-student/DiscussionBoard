@@ -8,22 +8,20 @@ namespace DiscussionBoard.Services
     {
 
         private readonly ApplicationDbContext _context;
-        // private readonly ILogger<PostService> _logger;
 
-        /**
-         * constructor to allow ApplicationDbContext and ILogger to be injected.
-         * <param name="context">DbContext to inject</param>
-         * <param name="logger">logger to inject</param>
-         */
+        /// <summary>
+        /// Constructor to allow ApplicationDbContext to be injected.
+        /// </summary>
+        /// <param name="context">DbContext to inject</param>
         public UserProfileService(ApplicationDbContext context)
         {
             _context = context;
             // _logger = logger;
         }
 
-        /**
-         * Gets all users and puts it in a list.
-         */
+        /// <summary>
+        /// Gets users and puts it in a list.
+        /// </summary>
         public async Task<List<ApplicationUser>> GetAllAsync()
         {
             try
@@ -39,6 +37,11 @@ namespace DiscussionBoard.Services
             }
         }
 
+        /// <summary>
+        /// Checks if a display name is taken or not.
+        /// </summary>
+        /// <param name="displayName">potential name of a user</param>
+        /// <param name="excludeUserId">id of same user</param>
         public async Task<bool> IsDisplayNameAvailableAsync(string displayName, string?
             excludeUserId = null)
         {

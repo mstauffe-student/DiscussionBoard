@@ -27,20 +27,20 @@ namespace DiscussionBoard.Pages
 
 
 
-        /**
-         * Allows injection for user manager and user profile service
-         /// <param name="userManager">Service to manage users</param>
-         /// <param name="userProfileService">Service to manage user profiles</param>
-         */
+        /// <summary>
+        /// Allows injection for user manager and user profile service
+        /// </summary>
+        /// <param name="userManager">Service to manage users</param>
+        /// <param name="userProfileService">Service to manage user profiles</param>
         public MyProfile(UserManager<ApplicationUser> userManager, IUserProfileService userProfileService)
         {
             _userManager = userManager;
             _userProfileService = userProfileService;
         }
 
-        /**
-         * Checks if user is authenticated. Sets up Input for the Userprofile Helper class
-         */
+        /// <summary>
+        /// Checks if user is authenticated. Sets up Input for the Userprofile Helper class
+        /// </summary>
         public async Task<IActionResult> OnGet()
         {
             CurrentUser = await _userManager.GetUserAsync(User);
@@ -55,10 +55,10 @@ namespace DiscussionBoard.Pages
             return Page();
         }
 
-        /**
-         * Checks if user is authenticated. Makes sure that the avatar and display name is valid, then
-         * assigns the new display name and avatar to the user on submit.
-         */
+        /// <summary>
+        /// Checks if user is authenticated. Makes sure that the avatar and display name is valid, then
+        /// assigns the new display name and avatar to the user on submit.
+        /// </summary>
         public async Task<IActionResult> OnPostAsync()
         {
             CurrentUser = await _userManager.GetUserAsync(User);

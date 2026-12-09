@@ -2,9 +2,9 @@
 
 namespace DiscussionBoard.Services
 {
-    /**
-     * Interface for PostService for dependency injection.
-     */
+    /// <summary>
+    /// Interface for PostService for dependency injection.
+    /// </summary>
     public interface IPostService
     {
         Task<List<Post>> GetForThreadAsync(int threadId);

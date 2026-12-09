@@ -1,8 +1,8 @@
 ﻿namespace DiscussionBoard.Models
 {
-    /**
-     * Helper for Users page
-     */
+    /// <summary>
+    /// Helper for Users page
+    /// </summary>
     public class UserModelHelper
     {
         public bool IsAdmin { get; set; }

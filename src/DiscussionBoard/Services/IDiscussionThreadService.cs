@@ -2,9 +2,9 @@
 
 namespace DiscussionBoard.Services
 {
-    /**
-     * Interface for DiscussionThreadService for dependency injection.
-     */
+    /// <summary>
+    /// Interface for DiscussionThreadService for dependency injection.
+    /// </summary>
     public interface IDiscussionThreadService
     {
         Task<DiscussionThread?> GetAsync(int id);
