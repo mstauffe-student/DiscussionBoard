@@ -116,6 +116,9 @@ namespace DiscussionBoard.Pages
             return Page();
         }
 
+        /// <summary>
+        /// Allows a forum to be restored from deletion.
+        /// </summary>
         public async Task<IActionResult> OnPostForumRestoreAsync()
         {
             Forum? logThread = await _forum.GetAsync(Input.ForumId);
@@ -168,6 +171,9 @@ namespace DiscussionBoard.Pages
             return RedirectToPage();
         }
 
+        /// <summary>
+        /// Allows all forums to be restored from deletion.
+        /// </summary>
          public async Task<IActionResult> OnPostRestoreAllForumsAsync()
         {
             CurrentUser = await _userManager.GetUserAsync(User);
@@ -202,6 +208,9 @@ namespace DiscussionBoard.Pages
             return RedirectToPage();
         }
 
+        /// <summary>
+        /// Allows a thread to be restored from deletion.
+        /// </summary>
         public async Task<IActionResult> OnPostThreadRestoreAsync()
         {
             DiscussionThread? logThread = await _thread.GetAsync(Input.ThreadId);
@@ -254,6 +263,9 @@ namespace DiscussionBoard.Pages
             return RedirectToPage();
         }
 
+        /// <summary>
+        /// Allows all threads to be restored from deletion.
+        /// </summary>
         public async Task<IActionResult> OnPostRestoreAllThreadsAsync()
         {
             CurrentUser = await _userManager.GetUserAsync(User);
@@ -288,6 +300,9 @@ namespace DiscussionBoard.Pages
             return RedirectToPage();
         }
 
+        /// <summary>
+        /// Allows a post to be restored from deletion.
+        /// </summary>
          public async Task<IActionResult> OnPostPostRestoreAsync()
         {
             Post? logPost = await _post.GetAsync(Input.PostId);
@@ -340,6 +355,9 @@ namespace DiscussionBoard.Pages
             return RedirectToPage();
         }
 
+        /// <summary>
+        /// Allows a posts to be restored from deletion.
+        /// </summary>
         public async Task<IActionResult> OnPostRestoreAllPostsAsync()
         {
             CurrentUser = await _userManager.GetUserAsync(User);

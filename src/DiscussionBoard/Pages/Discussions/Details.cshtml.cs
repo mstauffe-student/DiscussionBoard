@@ -28,6 +28,8 @@ namespace DiscussionBoard.Pages.Discussions
         [TempData]
         public string Message {get; set;} = string.Empty;
 
+        public int BackId;
+
         /// <summary>
         /// default constructor to inject services.
         /// </summary>
@@ -65,40 +67,32 @@ namespace DiscussionBoard.Pages.Discussions
                 throw;
             }
 
-            CurrentUser = await _userManager.GetUserAsync(User);
-            if (CurrentUser == null) //Sets up for logging
+            if (forumLog != null)
             {
-                //Stops an unauthorized user from making a post.
-                ErrorMessage = "Sorry, but you are not authorized!";
-                _logger.LogWarning("An unauthorized user tried access a discussion in '{thread}' in forum '{forum}'!",
-                    threadLog?.Title, forumLog?.Name);
-                return RedirectToPage();
+                BackId =  forumLog.Id;
             }
-            if (string.IsNullOrEmpty(CurrentUser.DisplayName))
-            {
-                CurrentUser.DisplayName = "Unconfigured User";
-            }
+
             try
             {
                 DiscussionThread? validThread = await _post.GetPostThreadAsync(id);
                 if (validThread == null)
                 {
-                    _logger.LogWarning("User '{User}' tried to access an invalid thread in forum '{forum}'!"
-                        , CurrentUser.DisplayName, forumLog?.Name);
+                    _logger.LogWarning("User  tried to access an invalid thread '{thread}' in forum '{forum}'!"
+                        , threadLog?.Title, forumLog?.Name);
                     ErrorMessage = "Could not find that thread.";
                     return NotFound();
                 }
                 if(validThread.IsDeleted)
                 {
-                    _logger.LogWarning("User '{User}' tried to access deleted thread '{thread}' in forum '{forum}'!"
-                        , CurrentUser.DisplayName, validThread?.Title, forumLog?.Name);
+                    _logger.LogWarning("User tried to access a deleted thread '{thread}' in forum '{forum}'!"
+                        , threadLog?.Title, forumLog?.Name);
                     ErrorMessage = "That thread is deleted.";
                     return NotFound();
                 }
                 if (validThread.Forum.IsDeleted)
                 {
-                    _logger.LogWarning("User '{User}' tried to access thread '{thread}' of deleted forum '{forum}'!"
-                        , CurrentUser.DisplayName, validThread?.Title, forumLog?.Name);
+                    _logger.LogWarning("User  tried to access a thread '{thread}' of deleted forum '{forum}'!"
+                        , threadLog?.Title, forumLog?.Name);
                     ErrorMessage = "That thread's forum is deleted. Can't access this, sorry.";
                     return NotFound();
                 }
@@ -119,10 +113,6 @@ namespace DiscussionBoard.Pages.Discussions
                                "and authors." + e.Message;
                 _logger.LogError("Failure to load replies and authors Discussions/Details. {Message}", e.Message);
                 throw;
-            }
-            if (ReplyItems == null  || ReplyItems.Count == 0)
-            {
-                TempData["ThreadPostEmpty"] = "No posts have been made in this thread yet.";
             }
             return Page();
         }

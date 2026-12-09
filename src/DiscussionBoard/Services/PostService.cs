@@ -24,6 +24,27 @@ namespace DiscussionBoard.Services
             // _logger = logger;
         }
 
+        /**
+        * Gets all not deleted threads and puts it in a list.
+        */
+        public async Task<List<Post>> GetAllAsync()
+        {
+            try
+            {
+                return await _context.Posts
+                    .Where(t => t.IsDeleted == false)
+                    .Where(p => p.DiscussionThread.IsDeleted == false)
+                    .Where(p => p.DiscussionThread.Forum.IsDeleted == false)
+                    .OrderBy(t => t.Title)
+                    .ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+        }
+
 
         /**
          * Gets all deleted threads and puts it in a list.

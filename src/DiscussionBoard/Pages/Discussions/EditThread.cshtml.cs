@@ -30,6 +30,8 @@ namespace DiscussionBoard.Pages.Discussions
         [TempData]
         public string Message {get; set;} = string.Empty;
 
+        public int BackId;
+
         /// <summary>
         /// default constructor to inject services.
         /// </summary>
@@ -148,6 +150,7 @@ namespace DiscussionBoard.Pages.Discussions
                 return Forbid();
             }
 
+            BackId = forumLog.Id;
             return Page();
         }
 
@@ -260,7 +263,6 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 Title = Input.Title,
                 Content = Input.Content,
-                ApplicationUserId = userId,
                 Id = threadId
             };
             try

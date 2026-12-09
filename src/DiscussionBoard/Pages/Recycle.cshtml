@@ -17,7 +17,7 @@
 <p>Important Note: If a thread/forum/post is deleted, anything you made under it will
     also vanish. This is intended. You will have to talk to the owner or an admin if
     what you made is important.</p>
-<hr/><br/>
+<br/><hr/>
 <h6 class="fw-bold">Select a post to restore:</h6>
 @if (Model.DeletedPosts.Count == 0)
 {
@@ -36,13 +36,15 @@ else
             </select>
         </div>
         <button class="btn btn-primary">Restore</button>
-
     </form>
-    <form method="post">
-        <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllPosts">Restore all</button>
-    </form>
+    @if (Model.UserIsAdmin)
+    {
+        <form method="post">
+            <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllPosts">Restore all</button>
+        </form>
+    }
 }
-<hr/><h6 class="fw-bold">Select a thread to restore:</h6>
+<br/><h6 class="fw-bold">Select a thread to restore:</h6>
 @if (Model.DeletedThreads.Count == 0)
 {
     <p>-No deleted threads!</p>
@@ -60,14 +62,17 @@ else
         </div>
         <button class="btn btn-primary">Restore</button>
     </form>
-    <form method="post">
-        <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllThreads">Restore all</button>
-    </form>
+    @if (Model.UserIsAdmin)
+    {
+        <form method="post">
+            <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllThreads">Restore all</button>
+        </form>
+    }
 }
 
 @if (Model.UserIsAdmin)
 {
-    <hr/><h6 class="fw-bold">Select a forum to restore:</h6>
+    <br/><h6 class="fw-bold">Select a forum to restore:</h6>
     @if (Model.DeletedForums.Count == 0)
     {
         <p>-No deleted forums!</p>
@@ -89,3 +94,6 @@ else
         </form>
     }
 }
+<br/><hr/>
+<br/><a href= "/Forums">Go to Forums.</a>
+<br/><a href= "/Index">Go to Home page</a>

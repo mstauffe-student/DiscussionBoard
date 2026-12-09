@@ -52,10 +52,10 @@
             {
                 <!--Checks if user is allowed to edit a forum -->
                 <a href= "/Forum/Edit/@Model.Id">Edit this Forum</a>
+                <br/><form method="post">
+                    <button type="submit" asp-page-handler="DeleteForum" name="forumId" value="@Model.Id">Delete</button>
+                </form>
             }
         }
-        <form method="post">
-            <button type="submit" asp-page-handler="DeleteForum" name="forumId" value="@Model.Id">Delete</button>
-        </form>
     </div>
 </article>

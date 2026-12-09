@@ -36,6 +36,7 @@ namespace DiscussionBoard.Services
             {
                 return await _context.DiscussionThreads
                     .Where(t => t.IsDeleted == false)
+                    .Where(p => p.Forum.IsDeleted == false)
                     .OrderBy(t => t.Title )
                     .ToListAsync();
             }
@@ -47,7 +48,7 @@ namespace DiscussionBoard.Services
         }
 
         /**
-         * Gets all deleted threads and puts it in a list.
+         * Gets users, forums, threads, and posts and puts it in a list for the page.
          */
         public async Task<List<DiscussionThread>> GetAllDeletedAsync()
         {
@@ -223,12 +224,12 @@ namespace DiscussionBoard.Services
                 .Where(f => f.IsDeleted == true)
                 .ToListAsync();
 
-            foreach (var threads in deletedThreads)
+            foreach (var deletedThread in deletedThreads)
             {
-                threads.IsDeleted = false;
-                threads.Title = threads.Title;
-                threads.DeletedBy = string.Empty;
-                threads.DeletedOn = null;
+                deletedThread.IsDeleted = false;
+                deletedThread.Title = deletedThread.Title;
+                deletedThread.DeletedBy = string.Empty;
+                deletedThread.DeletedOn = null;
             }
             try
             {

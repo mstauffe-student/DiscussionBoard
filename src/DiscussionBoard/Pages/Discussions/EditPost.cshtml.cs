@@ -31,6 +31,8 @@ namespace DiscussionBoard.Pages.Discussions
         [TempData]
         public string Message {get; set;} = string.Empty;
 
+        public int BackId;
+
         /// <summary>
         /// default constructor to inject services.
         /// </summary>
@@ -56,6 +58,7 @@ namespace DiscussionBoard.Pages.Discussions
         /// <param name="postId">id of the post</param>
         public async Task<IActionResult> OnGetAsync(int threadId, int postId)
         {
+            BackId =  threadId;
             DiscussionThread? threadOfPost = null; //for logging
             Forum? forumOfPost = null; //for logging
             try
@@ -280,7 +283,6 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 Title = "Edited title", //Posts dont really have titles
                 Content = Input.Content,
-                ApplicationUserId = userId,
                 Id = postId,
                 DiscussionThreadId = threadId,
 
@@ -301,7 +303,7 @@ namespace DiscussionBoard.Pages.Discussions
             Message = "You have successfully edited a post/reply!";
             _logger.LogInformation("User '{User}' successfully edited post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'.",
                 CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
-            return RedirectToPage();
+            return RedirectToPage(nameof(Details), new {id = threadId});
         }
     }
 }

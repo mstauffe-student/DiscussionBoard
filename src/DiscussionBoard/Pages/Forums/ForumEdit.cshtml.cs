@@ -218,7 +218,6 @@ namespace DiscussionBoard.Pages.Forums
             {
                 Name = Input.Name,
                 Description = Input.Description,
-                ApplicationUserId = userId,
                 Id = forumId
             };
             try

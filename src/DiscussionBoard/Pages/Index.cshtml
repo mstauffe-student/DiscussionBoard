@@ -7,6 +7,26 @@
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-
-    <a href= "/Forums/Index">Go to Forums.</a>
 </div>
+<br/>
+<h5 class="fw-bolder text-info-emphasis">Our discussion board</h5>
+
+<li>
+    <p class="fw-semibold">Registered Users: @Model.UsersCount</p>
+</li>
+<li>
+    <p class="fw-semibold">Forums: @Model.ForumsCount</p>
+<li>
+    <p class="fw-semibold">Discussions: @Model.ThreadsCount</p>
+</li>
+<li>
+    <p class="fw-semibold">Posts: @Model.PostsCount</p>
+</li>
+<li>
+    <p class="fw-semibold">Days since last bug: 1</p>
+</li>
+
+
+
+<br/><hr/>
+<a href= "/Forums">Go to Forums.</a>

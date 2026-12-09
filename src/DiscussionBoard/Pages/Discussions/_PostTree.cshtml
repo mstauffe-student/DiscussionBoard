@@ -9,9 +9,7 @@
     string DefaultName = "Unconfigured User";
     string DefaultAvatar = "default.svg";
     string AvatarUrl = ".svg";
-    Boolean DeletedParent = false;
 }
-
 <article class="border rounded p-3 mb-3" aria-label="Post" data-post-id="@Model.Post.Id">
     <p class="mb-1">@Model.Post.Content</p>
     <!--I'm sorry. This was the only way I could thing of and it works. -->
@@ -60,10 +58,10 @@
     {
         <!--Checks if user is allowed to edit a post/reply -->
         <a href= "/Discussion/@Model.Post.DiscussionThread.Id/Post/Edit/@Model.Post.Id">Edit this post</a>
+        <br/><form method="post">
+            <button type="submit" asp-page-handler="DeletePost" name="postId" value="@Model.Post.Id">Delete</button>
+        </form>
     }
-    <form method="post">
-        <button type="submit" asp-page-handler="DeletePost" name="postId" value="@Model.Post.Id">Delete</button>
-    </form>
     @* This recursively displays the replies to build the visual hierarchy *@
     @if (Model.Replies.Count > 0)
     {

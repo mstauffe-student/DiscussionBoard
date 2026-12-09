@@ -27,6 +27,8 @@ namespace DiscussionBoard.Pages.Discussions
         [TempData]
         public string Message {get; set;} = string.Empty;
 
+        public int BackId = 0;
+
 
 
         /// <summary>
@@ -48,12 +50,13 @@ namespace DiscussionBoard.Pages.Discussions
         /// <summary>
         /// Returns a list of the active posts of selected thread on the site
         /// </summary>
-        public async Task<IActionResult> OnGetAsync(int id)
+        public async Task<IActionResult> OnGetAsync(int threadId)
         {
+            BackId = threadId;
             Forum? forumOfThread = null; //for logging
             try
             {
-                forumOfThread = await _forums.GetAsync(id); //For logging
+                forumOfThread = await _forums.GetAsync(threadId); //For logging
             }
             catch (Exception e)
             {
@@ -89,7 +92,6 @@ namespace DiscussionBoard.Pages.Discussions
                 ErrorMessage = "That thread's forum is deleted. Can't access this, sorry.";
                 return NotFound();
             }
-
             return Page();
         }
 
@@ -144,6 +146,7 @@ namespace DiscussionBoard.Pages.Discussions
                 return RedirectToPage();
             }
 
+            int newThreadId = 0;
             string? user = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (user == null)
             {
@@ -169,6 +172,7 @@ namespace DiscussionBoard.Pages.Discussions
                 try
                 {
                     await _threads.AddAsync(thread);
+                    newThreadId = thread.Id;
                 }
                 catch (Exception e)
                 {
@@ -184,7 +188,7 @@ namespace DiscussionBoard.Pages.Discussions
                 _logger.LogInformation("User '{User}' successfully created thread with title '{Title}' and content '{Content}' in forum '{forum}'.",
                     CurrentUser.DisplayName, title, content, forumOfThread?.Name);
             }
-            return RedirectToPage(nameof(Details), new {id = threadId});
+            return RedirectToPage(nameof(Details), new {id = newThreadId});
         }
     }
 }

@@ -45,9 +45,11 @@
         {
             <!--Checks if user is allowed to edit a thread -->
             <a href= "/Thread/Edit/@Model.Id">Edit this thread</a>
+
+            <br/><form method="post">
+                <button type="submit" asp-page-handler="DeleteThread" name="threadId" value="@Model.Id">Delete</button>
+            </form>
         }
-        <form method="post">
-            <button type="submit" asp-page-handler="DeleteThread" name="threadId" value="@Model.Id">Delete</button>
-        </form>
+
     </div>
 </article>

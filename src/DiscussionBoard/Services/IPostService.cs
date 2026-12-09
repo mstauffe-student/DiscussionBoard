@@ -18,5 +18,6 @@ namespace DiscussionBoard.Services
         Task RestoreAsync(Post post);
         Task<List<Post>> GetAllDeletedAsync();
         Task RestoreAllAsync();
+        Task<List<Post>> GetAllAsync();
     }
 }
