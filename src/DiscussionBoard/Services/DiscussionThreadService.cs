@@ -47,6 +47,25 @@ namespace DiscussionBoard.Services
         }
 
         /**
+         * Gets all deleted threads and puts it in a list.
+         */
+        public async Task<List<DiscussionThread>> GetAllDeletedAsync()
+        {
+            try
+            {
+                return await _context.DiscussionThreads
+                    .Where(t => t.IsDeleted == true)
+                    .OrderBy(t => t.Title )
+                    .ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+        }
+
+        /**
          * Gets 1 thread based on its id.
          * <param name="id">id of a thread</param>
          */
@@ -76,6 +95,7 @@ namespace DiscussionBoard.Services
                 return await _context.DiscussionThreads
                     .Where(dt => dt.ForumId == forumId)
                     .OrderBy(dt => dt.Title)
+                    .Where(dt => dt.IsDeleted == false)
                     .ToListAsync();
             }
             catch (Exception e)
@@ -135,6 +155,93 @@ namespace DiscussionBoard.Services
                 throw;
             }
         }
+
+        /**
+         * Allows soft deletion of a thread. Gives a deleted on and deleted by for it too.
+         * <param name="thread">the thread to be removed</param>
+         */
+        public async Task RemoveAsync(DiscussionThread thread)
+        {
+            var update = await _context.DiscussionThreads.FindAsync(thread.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = true;
+            update.Title = thread.Title;
+            update.DeletedBy = thread.DeletedBy;
+            update.DeletedOn = thread.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows a deleted thread to be restored. Clears deleted on and deleted by for it too.
+         * <param name="thread">the thread to be restored</param>
+         */
+        public async Task RestoreAsync(DiscussionThread thread)
+        {
+            var update = await _context.DiscussionThreads.FindAsync(thread.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = false;
+            update.Title = thread.Title;
+            update.DeletedBy = thread.DeletedBy;
+            update.DeletedOn = thread.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows all deleted threads to be restored. Clears deleted on and deleted by for it too.
+         */
+        public async Task RestoreAllAsync()
+        {
+            var deletedThreads = await _context.DiscussionThreads
+                .Where(f => f.IsDeleted == true)
+                .ToListAsync();
+
+            foreach (var threads in deletedThreads)
+            {
+                threads.IsDeleted = false;
+                threads.Title = threads.Title;
+                threads.DeletedBy = string.Empty;
+                threads.DeletedOn = null;
+            }
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
 
         /**
          * Allows the Forums/Details page to access user info like display name and avatar from a thread.

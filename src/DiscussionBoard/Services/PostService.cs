@@ -24,6 +24,112 @@ namespace DiscussionBoard.Services
             // _logger = logger;
         }
 
+
+        /**
+         * Gets all deleted threads and puts it in a list.
+         */
+        public async Task<List<Post>> GetAllDeletedAsync()
+        {
+            try
+            {
+                return await _context.Posts
+                    .Where(p => p.IsDeleted == true)
+                    .OrderBy(p => p.Title )
+                    .ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+        }
+        /**
+         * Allows soft deletion of a post. Gives a deleted on and deleted by for it too.
+         * <param name="post">the post to be removed</param>
+         */
+        public async Task RemoveAsync(Post post)
+        {
+            var update = await _context.Posts.FindAsync(post.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = true;
+            update.Title = post.Title;
+            update.DeletedBy = post.DeletedBy;
+            update.DeletedOn = post.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows a deleted post to be restored. Clears deleted on and deleted by for it too.
+         * <param name="post">the post to be restored</param>
+         */
+        public async Task RestoreAsync(Post post)
+        {
+            var update = await _context.Posts.FindAsync(post.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = false;
+            update.Title = post.Title;
+            update.DeletedBy = post.DeletedBy;
+            update.DeletedOn = post.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows all deleted posts to be restored. Clears deleted on and deleted by for it too.
+         */
+        public async Task RestoreAllAsync()
+        {
+            var deletedPosts = await _context.Posts
+                .Where(f => f.IsDeleted == true)
+                .ToListAsync();
+
+            foreach (var posts in deletedPosts)
+            {
+                posts.IsDeleted = false;
+                posts.Title = posts.Title;
+                posts.DeletedBy = string.Empty;
+                posts.DeletedOn = null;
+            }
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+
         /**
          * Gets a list of posts based on its thread id.
          * <param name="threadId">id of a post's threadId</param>

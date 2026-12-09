@@ -11,7 +11,7 @@ namespace DiscussionBoard.Tests.Authentication;
 public sealed class ProfileAuthorizationTests
 {
     private const string ProfilePath = "/MyProfile";
-    private const string Password = "ExamplePass123!";
+    private const string Password = "ExamplePass123!";// betterleaks:allow
     private const string AliceEmail = "profile-alice@example.test";
     private const string BobEmail = "profile-bob@example.test";
 

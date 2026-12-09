@@ -1,0 +1,91 @@
+﻿@page "/Recycling"
+@model DiscussionBoard.Pages.Recycle
+@using DiscussionBoard.Authorization
+@using Microsoft.AspNetCore.Authorization
+@inject IApplicationAuthorizationService AuthorizedService
+
+@{
+    ViewData["Title"] = "Recycling Bin";
+}
+
+<h2>Welcome to the recycling bin!</h2>
+<h5 class="fw-light">You can restore the things you have deleted here.</h5>
+<p class="text-warning">@Model.ErrorMessage</p> <!--message for if things go wrong -->
+<p class="text-success">@Model.Message</p> <!--message for if things go right -->
+
+<hr/>
+<p>Important Note: If a thread/forum/post is deleted, anything you made under it will
+    also vanish. This is intended. You will have to talk to the owner or an admin if
+    what you made is important.</p>
+<hr/><br/>
+<h6 class="fw-bold">Select a post to restore:</h6>
+@if (Model.DeletedPosts.Count == 0)
+{
+    <p>-No deleted posts!</p>
+}
+else
+{
+    <form method="post" asp-page-handler="PostRestore"> <!--creates a list of the deleted posts -->
+
+        <div class="form-group mb-3">
+            <select asp-for="Input.PostId" name="Input.PostId" class="form-control">
+                @foreach (var post in Model.DeletedPosts)
+                {
+                    <option value="@post.Id">@post.Content --- Deleted By: @post.DeletedBy, On: @post.DeletedOn</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-primary">Restore</button>
+
+    </form>
+    <form method="post">
+        <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllPosts">Restore all</button>
+    </form>
+}
+<hr/><h6 class="fw-bold">Select a thread to restore:</h6>
+@if (Model.DeletedThreads.Count == 0)
+{
+    <p>-No deleted threads!</p>
+}
+else
+{
+    <form method="post" asp-page-handler="ThreadRestore"> <!--creates a list of the deleted threads -->
+        <div class="form-group mb-3">
+            <select asp-for="Input.ThreadId" name="Input.ThreadId" class="form-control">
+                @foreach (var thread in Model.DeletedThreads)
+                {
+                    <option value="@thread.Id">@thread.Title --- Deleted By: @thread.DeletedBy, On: @thread.DeletedOn</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-primary">Restore</button>
+    </form>
+    <form method="post">
+        <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllThreads">Restore all</button>
+    </form>
+}
+
+@if (Model.UserIsAdmin)
+{
+    <hr/><h6 class="fw-bold">Select a forum to restore:</h6>
+    @if (Model.DeletedForums.Count == 0)
+    {
+        <p>-No deleted forums!</p>
+    }
+    else
+    {
+       <form method="post" asp-page-handler="ForumRestore"> <!--creates a list of the deleted forums -->
+           <div class="form-group mb-3">
+               <select asp-for="Input.ForumId" name="Input.ForumId" class="form-control">
+                   @foreach (var forum in Model.DeletedForums)
+                   {
+                       <option value="@forum.Id">@forum.Name --- Deleted By: @forum.DeletedBy, On: @forum.DeletedOn</option>
+                   }
+               </select></div><button class="btn btn-primary">Restore</button>
+       </form>
+
+        <form method="post">
+            <button type="submit" class="btn btn-primary" asp-page-handler="RestoreAllForums">Restore all</button>
+        </form>
+    }
+}

@@ -1,0 +1,11 @@
+title = "Project Betterleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore unit test files and dummy passwords"
+paths = [
+    '''Tests\.cs$''',
+    '''(?i)test.*\.cs$''
+]

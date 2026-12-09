@@ -23,6 +23,10 @@ namespace DiscussionBoard.Pages.Discussions
         public ApplicationUser? CurrentUser;
         private readonly UserManager<ApplicationUser> _userManager;
         public string ThreadName {get; private set;} = "this";
+        [TempData]
+        public string ErrorMessage {get; set;} = string.Empty;
+        [TempData]
+        public string Message {get; set;} = string.Empty;
 
         /// <summary>
         /// default constructor to inject services.
@@ -44,12 +48,58 @@ namespace DiscussionBoard.Pages.Discussions
         /// </summary>
         public async Task<IActionResult> OnGetAsync(int id)
         {
+            DiscussionThread? threadLog = null; //for logging
+            Forum? forumLog = null; //for logging
+            try
+            {
+                threadLog = await _post.GetPostThreadAsync(id); //For logging
+                if (threadLog != null)
+                {
+                    forumLog = await _post.GetPostForumAsync(threadLog.ForumId); //For logging
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                _logger.LogError("Could not load thread or forum for logging.");
+                throw;
+            }
+
+            CurrentUser = await _userManager.GetUserAsync(User);
+            if (CurrentUser == null) //Sets up for logging
+            {
+                //Stops an unauthorized user from making a post.
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried access a discussion in '{thread}' in forum '{forum}'!",
+                    threadLog?.Title, forumLog?.Name);
+                return RedirectToPage();
+            }
+            if (string.IsNullOrEmpty(CurrentUser.DisplayName))
+            {
+                CurrentUser.DisplayName = "Unconfigured User";
+            }
             try
             {
                 DiscussionThread? validThread = await _post.GetPostThreadAsync(id);
                 if (validThread == null)
                 {
-                    _logger.LogWarning("Could not find that thread. That thread likely doesn't exist.");
+                    _logger.LogWarning("User '{User}' tried to access an invalid thread in forum '{forum}'!"
+                        , CurrentUser.DisplayName, forumLog?.Name);
+                    ErrorMessage = "Could not find that thread.";
+                    return NotFound();
+                }
+                if(validThread.IsDeleted)
+                {
+                    _logger.LogWarning("User '{User}' tried to access deleted thread '{thread}' in forum '{forum}'!"
+                        , CurrentUser.DisplayName, validThread?.Title, forumLog?.Name);
+                    ErrorMessage = "That thread is deleted.";
+                    return NotFound();
+                }
+                if (validThread.Forum.IsDeleted)
+                {
+                    _logger.LogWarning("User '{User}' tried to access thread '{thread}' of deleted forum '{forum}'!"
+                        , CurrentUser.DisplayName, validThread?.Title, forumLog?.Name);
+                    ErrorMessage = "That thread's forum is deleted. Can't access this, sorry.";
                     return NotFound();
                 }
 
@@ -65,14 +115,14 @@ namespace DiscussionBoard.Pages.Discussions
             }
             catch (Exception e)
             {
-                TempData["ErrorMessage"] = "Sorry, but something went wrong with loading the posts, replies, " +
-                                           "and authors." + e.Message;
+                ErrorMessage = "Sorry, but something went wrong with loading the posts, replies, " +
+                               "and authors." + e.Message;
                 _logger.LogError("Failure to load replies and authors Discussions/Details. {Message}", e.Message);
                 throw;
             }
             if (ReplyItems == null  || ReplyItems.Count == 0)
             {
-                TempData["IfEmpty"] = "No posts have been made in this thread yet.";
+                TempData["ThreadPostEmpty"] = "No posts have been made in this thread yet.";
             }
             return Page();
         }
@@ -89,7 +139,10 @@ namespace DiscussionBoard.Pages.Discussions
             try
             {
                 threadOfPost = await _post.GetPostThreadAsync(id); //For logging
-                forumOfPost = await _post.GetPostForumAsync(threadOfPost.ForumId); //For logging
+                if (threadOfPost != null)
+                {
+                    forumOfPost = await _post.GetPostForumAsync(threadOfPost.ForumId); //For logging
+                }
             }
             catch (Exception e)
             {
@@ -102,7 +155,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                TempData["ThreadPostError"] = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a post! Within thread '{thread}' in forum '{forum}'",
                     threadOfPost?.Title, forumOfPost?.Name);
                 return RedirectToPage();
@@ -112,10 +165,11 @@ namespace DiscussionBoard.Pages.Discussions
                 CurrentUser.DisplayName = "Unconfigured User";
             }
 
+
             if (content == null || content == string.Empty)
             {
                 //Makes sure a post is actually saying something.
-                TempData["ErrorMessage"] = "Post can't be empty or less than 3 characters.";
+                ErrorMessage = "Post can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create post '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, Input.Content, threadOfPost?.Title, forumOfPost?.Name);
                 return RedirectToPage();
@@ -125,7 +179,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (user == null)
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a post! Within thread '{thread}' in forum '{forum}'",
                     threadOfPost?.Title, forumOfPost?.Name);
                 return RedirectToPage();
@@ -154,7 +208,7 @@ namespace DiscussionBoard.Pages.Discussions
                         ,CurrentUser.DisplayName, Input.Content, threadOfPost?.Title, forumOfPost?.Name, e.Message);
                     return RedirectToPage();
                 }
-                TempData["Message"] = "You have successfully created a post!";
+                Message = "You have successfully created a post!";
                 _logger.LogInformation("User '{User}' successfully created post '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, post.Content, threadOfPost?.Title, forumOfPost?.Name);
             }
@@ -176,7 +230,10 @@ namespace DiscussionBoard.Pages.Discussions
             try
             {
                 threadOfReply = await _post.GetPostThreadAsync(threadId); //For logging
-                forumOfReply = await _post.GetPostForumAsync(threadOfReply.ForumId); //For logging
+                if (threadOfReply != null)
+                {
+                    forumOfReply = await _post.GetPostForumAsync(threadOfReply.ForumId);
+                }
             }
             catch (Exception e)
             {
@@ -189,7 +246,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a reply! Within thread '{thread}' in forum '{forum}'",
                     threadOfReply?.Title, forumOfReply?.Name);
                 return RedirectToPage();
@@ -202,7 +259,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(Input.Content))
             {
                 //Makes sure a reply is actually saying something.
-                TempData["ErrorMessage"] = "Reply can't be empty or less than 3 characters.";
+                ErrorMessage = "Reply can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create reply '{content}' in thread '{thread}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, Input.Content, threadOfReply?.Title, forumOfReply?.Name);
                 return RedirectToPage();
@@ -212,7 +269,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (user == null)
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized.";
+                ErrorMessage = "Sorry, but you are not authorized.";
                 _logger.LogWarning("An unauthorized user tried to create a reply! Within thread '{thread}' in forum '{forum}'",
                     threadOfReply?.Title, forumOfReply?.Name);
                 return RedirectToPage();
@@ -237,12 +294,12 @@ namespace DiscussionBoard.Pages.Discussions
                 {
                     //Hopefully catches if there's a database issue
                     Console.WriteLine(e.InnerException?.Message);
-                    TempData["ErrorMessage"] = "Something went wrong. Couldn't add this reply. " + e.Message;
+                    ErrorMessage = "Something went wrong. Couldn't add this reply. " + e.Message;
                     _logger.LogError("Could not add reply! User '{User}' failed to add reply '{Content}' in thread '{thread}' in forum '{forum}'. {ErrorMessage}"
                         ,CurrentUser.DisplayName, Input.Content, threadOfReply?.Title, forumOfReply?.Name, e.Message);
                     return RedirectToPage();
                 }
-                TempData["Message"] = "You have successfully created a reply!";
+                Message = "You have successfully created a reply!";
                 _logger.LogInformation("User '{User}' successfully created reply '{Content}' in thread '{thread}' in forum '{forum}'.",
                     CurrentUser.DisplayName, reply.Content, threadOfReply?.Title, forumOfReply?.Name);
             }
@@ -250,6 +307,77 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 threadID = threadId,
             });
+        }
+
+        /// <summary>
+        /// Allows a user to remove a post/reply.
+        /// </summary>
+        ///<param name="postId">id of the post</param>
+        public async Task<IActionResult> OnPostDeletePostAsync(int postId)
+        {
+            Post? postLog =  null;
+            DiscussionThread? threadOfReply = null; //for logging
+            Forum? forumOfReply = null; //for logging
+            try
+            {
+                postLog = await _post.GetAsync(postId);
+                if (postLog != null)
+                {
+                    threadOfReply = await _post.GetPostThreadAsync(postLog.DiscussionThreadId); //For logging
+                }
+                if (threadOfReply != null)
+                {
+                    forumOfReply = await _post.GetPostForumAsync(threadOfReply.ForumId); //For logging
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                _logger.LogError("Could not load thread or forum for logging.");
+                throw;
+            }
+            CurrentUser = await _userManager.GetUserAsync(User);
+            if (CurrentUser == null) //Sets up for logging
+            {
+                //Stops an unauthorized user from making a post.
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried to remove a post/reply! Within thread '{thread}' in forum '{forum}'",
+                    threadOfReply?.Title, forumOfReply?.Name);
+                return RedirectToPage();
+            }
+            if (string.IsNullOrEmpty(CurrentUser.DisplayName))
+            {
+                CurrentUser.DisplayName = "Unconfigured User";
+            }
+
+            Post? post = await _post.GetAsync(postId);
+
+            Post deletePost = new Post
+            {
+                Title = post.Title,
+                DeletedBy = CurrentUser.DisplayName,
+                DeletedOn = DateTimeOffset.UtcNow,
+                Id = post.Id,
+            };
+            try
+            {
+                await _post.RemoveAsync(deletePost);
+            }
+            catch (Exception e)
+            {
+                //Hopefully catches if there's a database issue
+                Console.WriteLine(e.Message);
+                ErrorMessage = "Something went wrong. Couldn't delete this post/reply: " + e.Message;
+                _logger.LogError("Could not remove post/reply! User '{User}' failed to removed post '{post}' in thread '{thread}' in forum '{forum}': {ErrorMessage}"
+                    , CurrentUser.DisplayName, deletePost.Content, threadOfReply?.Title, forumOfReply?.Name, e.Message);
+                return RedirectToPage();
+            }
+
+            Message = "You deleted a post/reply";
+            _logger.LogInformation("User '{User}' successfully removed post '{post}' in thread '{thread}' in forum '{forum}'."
+                , CurrentUser.DisplayName, deletePost.Content, threadOfReply?.Title, forumOfReply?.Name);
+
+            return RedirectToPage();
         }
     }
 }

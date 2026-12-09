@@ -9,6 +9,7 @@
     string DefaultName = "Unconfigured User";
     string DefaultAvatar = "default.svg";
     string AvatarUrl = ".svg";
+    Boolean DeletedParent = false;
 }
 
 <article class="border rounded p-3 mb-3" aria-label="Post" data-post-id="@Model.Post.Id">
@@ -60,13 +61,16 @@
         <!--Checks if user is allowed to edit a post/reply -->
         <a href= "/Discussion/@Model.Post.DiscussionThread.Id/Post/Edit/@Model.Post.Id">Edit this post</a>
     }
+    <form method="post">
+        <button type="submit" asp-page-handler="DeletePost" name="postId" value="@Model.Post.Id">Delete</button>
+    </form>
     @* This recursively displays the replies to build the visual hierarchy *@
     @if (Model.Replies.Count > 0)
     {
         <div class="ms-4 mt-3 ps-3 border-start border-3" aria-label="Replies to this post">
             @foreach (var reply in Model.Replies)
             {
-                <partial name="/Pages/Discussions/_PostTree.cshtml" model="reply" />
+                <partial name="/Pages/Discussions/_PostTree.cshtml" model="reply"/>
             }
         </div>
     }

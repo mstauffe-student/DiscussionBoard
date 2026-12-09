@@ -4,11 +4,9 @@
     ViewData["Title"] = "Edit a Thread";
 }
 <h2>Edit this Thread:</h2>
-<p class="text-danger">@ViewData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
-@if (Model.TempData["Message"] != null)
-{
-    <p class="text-success">@ViewData["Message"]</p> <!--message for if things go right -->
-}
+<p class="text-danger">@Model.ErrorMessage</p> <!--Displays a message if there's an error -->
+<p class="text-success">@Model.Message</p> <!--message for if things go right -->
+
 
 <h6 class="fw-bold">Old title:</h6>
 <p>@Model.Thread?.Title</p>

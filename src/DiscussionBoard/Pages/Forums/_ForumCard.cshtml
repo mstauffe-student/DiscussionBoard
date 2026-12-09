@@ -54,6 +54,8 @@
                 <a href= "/Forum/Edit/@Model.Id">Edit this Forum</a>
             }
         }
-
+        <form method="post">
+            <button type="submit" asp-page-handler="DeleteForum" name="forumId" value="@Model.Id">Delete</button>
+        </form>
     </div>
 </article>

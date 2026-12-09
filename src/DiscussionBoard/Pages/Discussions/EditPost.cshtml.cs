@@ -21,11 +21,15 @@ namespace DiscussionBoard.Pages.Discussions
         [BindProperty]
         public DiscussionEditViewModel Input { get; set; } = new();
 
-        public DiscussionBase? thread;
-        public Post? post;
+        public DiscussionBase? Thread;
+        public Post? Post;
 
         private readonly UserManager<ApplicationUser> _userManager;
         public ApplicationUser? CurrentUser;
+        [TempData]
+        public string ErrorMessage {get; set;} = string.Empty;
+        [TempData]
+        public string Message {get; set;} = string.Empty;
 
         /// <summary>
         /// default constructor to inject services.
@@ -52,11 +56,28 @@ namespace DiscussionBoard.Pages.Discussions
         /// <param name="postId">id of the post</param>
         public async Task<IActionResult> OnGetAsync(int threadId, int postId)
         {
+            DiscussionThread? threadOfPost = null; //for logging
+            Forum? forumOfPost = null; //for logging
+            try
+            {
+                threadOfPost = await _posts.GetPostThreadAsync(threadId); //For logging
+                if (threadOfPost != null)
+                {
+                    forumOfPost = await _posts.GetPostForumAsync(threadOfPost.ForumId); //For logging
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                _logger.LogError("Could not load thread or forum for logging.");
+                throw;
+            }
+
             CurrentUser = await _userManager.GetUserAsync(User);
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to edit a post/reply!");
                 return RedirectToPage();
             }
@@ -65,19 +86,53 @@ namespace DiscussionBoard.Pages.Discussions
                 CurrentUser.DisplayName = "Unconfigured User";
             }
 
-            thread = null;
-            post = null;
+            Thread = null;
+            Post = null;
             try
             {
-                thread = await _threads.GetAsync(threadId);
-                post = await _posts.GetAsync(postId);
-                if (post == null || post.DiscussionThreadId != threadId || thread == null) //makes sure post and thread are still valid
+                Thread = await _threads.GetAsync(threadId);
+                Post = await _posts.GetAsync(postId);
+                if (Post == null || Post.DiscussionThreadId != threadId || Thread == null) //makes sure post and thread are still valid
                 {
                     _logger.LogWarning("User '{User}' tried to edit a post/reply but the thread or post/reply was not valid!",
                         CurrentUser.DisplayName);
+                    ErrorMessage = "Couldn't find that post.";
                     return NotFound();
                 }
-
+                if(Post.IsDeleted)
+                {
+                    _logger.LogWarning("User '{User}' tried to edit deleted post '{post}' in thread '{thread}' forum '{forum}'!"
+                        , CurrentUser.DisplayName, Post?.Content, threadOfPost.Title, forumOfPost?.Name);
+                    ErrorMessage = "That post is deleted.";
+                    return NotFound();
+                }
+                if (Post.ParentPost != null)
+                {
+                    if (Post.ParentPost.IsDeleted)
+                    {
+                        _logger.LogWarning("User '{User}' tried to edit post '{post}' of deleted parent in thread '{thread}' in forum '{forum}'!"
+                            , CurrentUser.DisplayName, Post?.Content, threadOfPost.Title, forumOfPost?.Name);
+                        ErrorMessage = "That post's parent is deleted. Can't access this, sorry.";
+                        return NotFound();
+                    }
+                }
+                if (Post.DiscussionThread != null || forumOfPost != null)
+                {
+                    if (Post.DiscussionThread.IsDeleted)
+                    {
+                        _logger.LogWarning("User '{User}' tried to edit post '{post}' of deleted thread '{thread}' in forum '{forum}'!"
+                            , CurrentUser.DisplayName, Post?.Content, threadOfPost.Title, forumOfPost?.Name);
+                        ErrorMessage = "That post's thread is deleted. Can't access this, sorry.";
+                        return NotFound();
+                    }
+                    if (Post.DiscussionThread.Forum.IsDeleted)
+                    {
+                        _logger.LogWarning("User '{User}' tried to edit post '{post}' in thread '{thread}' of deleted forum '{forum}'!"
+                            , CurrentUser.DisplayName, Post?.Content, threadOfPost.Title, forumOfPost?.Name);
+                        ErrorMessage = "That post's forum is deleted. Can't access this, sorry.";
+                        return NotFound();
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -90,7 +145,10 @@ namespace DiscussionBoard.Pages.Discussions
             try
             {
                 threadOfPostEdit = await _posts.GetPostThreadAsync(threadId); //For logging
-                forumOfPostEdit = await _posts.GetPostForumAsync(threadOfPostEdit.ForumId); //For logging
+                if (threadOfPostEdit != null)
+                {
+                    forumOfPostEdit = await _posts.GetPostForumAsync(threadOfPostEdit.ForumId); //For logging
+                }
             }
             catch (Exception e)
             {
@@ -102,18 +160,18 @@ namespace DiscussionBoard.Pages.Discussions
             var user = User; //makes sure user is valid
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a post/reply '{post}'! Within thread '{thread}' in forum '{forum}'",
-                    post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
+                    Post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
                 return Forbid();
             }
 
-            var isAuthorized = await _auth.CanEditAsync(user, post); //makes sure user is allowed to edit the post
+            var isAuthorized = await _auth.CanEditAsync(user, Post); //makes sure user is allowed to edit the post
             if (!isAuthorized)
             {
-                TempData["ErrorMessage"] = "You are not authorized to edit that post/reply.";
+                ErrorMessage= "You are not authorized to edit that post/reply.";
                 _logger.LogWarning("User '{User}' tried to edit a post/reply but is not authorized to edit that post/reply '{post}'! Within thread '{thread}' in forum '{forum}'",
-                    CurrentUser.DisplayName, post.Content, threadOfPostEdit.Title, forumOfPostEdit.Name);
+                    CurrentUser.DisplayName, Post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
                 return Forbid();
             }
 
@@ -136,7 +194,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to edit a thread!");
                 return RedirectToPage();
             }
@@ -145,13 +203,13 @@ namespace DiscussionBoard.Pages.Discussions
                 CurrentUser.DisplayName = "Unconfigured User";
             }
 
-            thread = null;
-            post = null;
+            Thread = null;
+            Post = null;
             try
             {
-                thread = await _threads.GetAsync(threadId);
-                post = await _posts.GetAsync(postId);
-                if (post == null || post.DiscussionThreadId != threadId || thread == null) //makes sure post and thread are still valid
+                Thread = await _threads.GetAsync(threadId);
+                Post = await _posts.GetAsync(postId);
+                if (Post == null || Post.DiscussionThreadId != threadId || Thread == null) //makes sure post and thread are still valid
                 {
                     _logger.LogWarning("User '{user}' tried to edit a post/reply but the thread or post/reply was not valid!",
                         CurrentUser.DisplayName);
@@ -170,7 +228,10 @@ namespace DiscussionBoard.Pages.Discussions
             try
             {
                 threadOfPostEdit = await _posts.GetPostThreadAsync(threadId); //For logging
-                forumOfPostEdit = await _posts.GetPostForumAsync(threadOfPostEdit.ForumId); //For logging
+                if (threadOfPostEdit != null)
+                {
+                    forumOfPostEdit = await _posts.GetPostForumAsync(threadOfPostEdit.ForumId);
+                }
             }
             catch (Exception e)
             {
@@ -182,39 +243,39 @@ namespace DiscussionBoard.Pages.Discussions
             var user = User; //makes sure user is valid again
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a post/reply '{post}'! Within thread '{thread}' in forum '{forum}'",
-                    post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
+                    Post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
                 return Forbid();
             }
 
-            var isAuthorized = await _auth.CanEditAsync(user, post); //makes sure user is allowed to edit post again
+            var isAuthorized = await _auth.CanEditAsync(user, Post); //makes sure user is allowed to edit post again
             if (!isAuthorized)
             {
-                TempData["ErrorMessage"] = "You are not authorized to edit that post/reply.";
+                ErrorMessage = "You are not authorized to edit that post/reply.";
                 _logger.LogWarning("User '{User}' tried to edit a post/reply but is not authorized to edit that post/reply '{post}'! Within thread '{thread}' in forum '{forum}'",
-                     CurrentUser.DisplayName, post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
+                     CurrentUser.DisplayName, Post.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
                 return Forbid();
             }
 
             if (string.IsNullOrEmpty(Input.Content))
             {
                 //Makes sure content is not null.
-                TempData["ErrorMessage"] = "Content can't be empty or less than 3 characters.";
+                ErrorMessage = "Content can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to edit post/reply '{post}' to new post/reply '{new}' in thread '{thread}' in forum '{forum}', but it was empty or less than 3 characters.",
-                    CurrentUser.DisplayName, post.Content, Input.Content,  threadOfPostEdit?.Content, forumOfPostEdit?.Name);
+                    CurrentUser.DisplayName, Post.Content, Input.Content,  threadOfPostEdit?.Content, forumOfPostEdit?.Name);
                 return Page();
             }
 
             string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier); //validates user for their id for the update
             if (userId == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a post/reply! Within thread '{thread}' in forum '{forum}'",
                     threadOfPostEdit?.Title, forumOfPostEdit?.Name);
                 return Forbid();
             }
-            string? oldPost = post.Content;
+            string? oldPost = Post.Content;
             Post updatedPost = new Post
             {
                 Title = "Edited title", //Posts dont really have titles
@@ -232,12 +293,12 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 //Hopefully catches if there's a database issue
                 Console.WriteLine(e.Message);
-                TempData["ErrorMessage"] = "Something went wrong. Couldn't edit this post/reply. " + e.Message;
+                ErrorMessage = "Something went wrong. Couldn't edit this post/reply. " + e.Message;
                 _logger.LogError("Could not edit post/reply! User '{User}' failed to edit post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'. {ErrorMessage}"
                     ,CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name, e.Message);
                 return RedirectToPage();
             }
-            TempData["Message"] = "You have successfully edited a post/reply!";
+            Message = "You have successfully edited a post/reply!";
             _logger.LogInformation("User '{User}' successfully edited post/reply '{post}' to post/reply '{new}' in thread '{thread}' in forum '{forum}'.",
                 CurrentUser.DisplayName, oldPost, updatedPost?.Content, threadOfPostEdit?.Title, forumOfPostEdit?.Name);
             return RedirectToPage();

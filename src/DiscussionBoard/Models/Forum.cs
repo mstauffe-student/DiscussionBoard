@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 
 namespace DiscussionBoard.Models
 {
@@ -18,7 +19,7 @@ namespace DiscussionBoard.Models
         public DateTimeOffset? CreatedAt { get; set; } //date it was made
         public string? ApplicationUserId { get; set; } //Foreign key for Application Users
         public ApplicationUser? ApplicationUser { get; set; } = null!; //1 to Many Application Users
-
-        public string test;
+        public string? DeletedBy { get; set; } = null;
+        public DateTimeOffset? DeletedOn { get; set; } = null;
     }
 }

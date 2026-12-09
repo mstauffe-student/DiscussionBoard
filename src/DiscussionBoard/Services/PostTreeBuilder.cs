@@ -26,6 +26,22 @@ namespace DiscussionBoard.Services
             foreach (Node node in nodes.Values)
             {
                 int? parentId = node.Post.ParentPostId;
+                bool deletedParent = false;
+                if (node.Post.ParentPost == null)
+                {
+
+                }
+                else
+                {
+                    if (node.Post.ParentPost.IsDeleted == true)
+                    {
+                        deletedParent = true;
+                    }
+                }
+                if (deletedParent)
+                {
+                    continue;
+                }
 
                 if (parentId.HasValue && // Build the post replies to other posts hierarchy
                     parentId.Value != node.Post.Id &&

@@ -26,6 +26,8 @@ namespace DiscussionBoard.Pages.Forums
 
         private readonly UserManager<ApplicationUser> _userManager;
         public ApplicationUser? CurrentUser;
+        [TempData]
+        public string ErrorMessage {get; set;} = string.Empty;
 
         /// <summary>
         /// default constructor to inject services.
@@ -56,7 +58,7 @@ namespace DiscussionBoard.Pages.Forums
                     .Select(e => e.ErrorMessage);
                 string errorList = string.Join(", ", errors);
 
-                TempData["ErrorMessage"] = $"Something went wrong: {errorList}";
+                ErrorMessage = $"Something went wrong: {errorList}";
                 return RedirectToPage();
             }
 
@@ -64,7 +66,7 @@ namespace DiscussionBoard.Pages.Forums
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a forum.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to edit a forum!");
                 return RedirectToPage();
             }
@@ -83,6 +85,13 @@ namespace DiscussionBoard.Pages.Forums
                         CurrentUser.DisplayName);
                     return NotFound();
                 }
+                if(Forum.IsDeleted)
+                {
+                    _logger.LogWarning("User '{User}' tried to edit deleted forum '{forum}'!"
+                        , CurrentUser.DisplayName, Forum?.Name);
+                    TempData["EditThreadError"] = "That thread is deleted.";
+                    return NotFound();
+                }
             }
             catch (Exception e)
             {
@@ -93,7 +102,7 @@ namespace DiscussionBoard.Pages.Forums
             var user = User; //Makes sure the active user is valid
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a forum '{forum}'!",
                     Forum.Name);
                 return Forbid();
@@ -102,7 +111,7 @@ namespace DiscussionBoard.Pages.Forums
             var isAuthorized = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //Makes sure the active user is an admin
             if (!isAuthorized)
             {
-                TempData["ErrorMessage"] = "You are not authorized to edit that thread.";
+                ErrorMessage = "You are not authorized to edit that thread.";
                 _logger.LogWarning("User '{User}' tried to edit a thread but is not authorized to edit that forum '{forum}'!",
                      CurrentUser.DisplayName, Forum.Name);
                 return Forbid();
@@ -126,7 +135,7 @@ namespace DiscussionBoard.Pages.Forums
                     .Select(e => e.ErrorMessage);
                 string errorList = string.Join(", ", errors);
 
-                TempData["ErrorMessage"] = $"Something went wrong: {errorList}";
+                ErrorMessage = $"Something went wrong: {errorList}";
                 return RedirectToPage();
             }
 
@@ -134,7 +143,7 @@ namespace DiscussionBoard.Pages.Forums
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a forum.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to edit a forum!");
                 return RedirectToPage();
             }
@@ -163,7 +172,7 @@ namespace DiscussionBoard.Pages.Forums
             var validUser = User; //Makes sure the active user is valid again
             if (validUser == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a forum '{forum}'!",
                     Forum.Name);
                 return Forbid();
@@ -171,7 +180,7 @@ namespace DiscussionBoard.Pages.Forums
             var isAuthorized = await _userManager.IsInRoleAsync(CurrentUser, ApplicationRoles.Admin); //Makes sure the active user is an admin
             if (!isAuthorized)
             {
-                TempData["ErrorMessage"] = "You are not authorized to edit that thread.";
+                ErrorMessage = "You are not authorized to edit that thread.";
                 _logger.LogWarning("User '{User}' tried to edit a forum but is not authorized to edit that forum '{forum}'!",
                     CurrentUser.DisplayName, Forum.Name);
                 return Forbid();
@@ -180,7 +189,7 @@ namespace DiscussionBoard.Pages.Forums
             if (string.IsNullOrEmpty(Input.Description))
             {
                 //Makes sure description is not null.
-                TempData["ErrorMessage"] = "Description can't be empty or less than 3 characters.";
+                ErrorMessage = "Description can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to edit forum description '{old}' to new description '{new}' but description was empty or less than 3 characters.",
                     CurrentUser.DisplayName, Forum.Description, Input.Description);
                 return Page();
@@ -188,7 +197,7 @@ namespace DiscussionBoard.Pages.Forums
             if (string.IsNullOrEmpty(Input.Name))
             {
                 //Makes sure the name is not null.
-                TempData["ErrorMessage"] = "Name can't be empty or less than 3 characters.";
+                ErrorMessage = "Name can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to edit forum name '{old}' to new name '{new}' but name was empty or less than 3 characters.",
                     CurrentUser.DisplayName, Forum.Name, Input.Name);
                 return Page();
@@ -197,7 +206,7 @@ namespace DiscussionBoard.Pages.Forums
             string userId = User.FindFirstValue(ClaimTypes.NameIdentifier); //validates user again to get their id for the update
             if (userId == null)
             {
-                TempData["ErrorMessage"] = "Sorry, but you're not authorized.";
+                ErrorMessage = "Sorry, but you're not authorized.";
                 _logger.LogWarning("An unauthorized user tried to edit a forum '{forum}'!",
                     Forum.Name);
                 return Forbid();
@@ -220,7 +229,7 @@ namespace DiscussionBoard.Pages.Forums
             {
                 //Hopefully catches if there's a database issue
                 Console.WriteLine(e.Message);
-                TempData["ErrorMessage"] = "Something went wrong. Couldn't edit this. " + e.Message;
+                ErrorMessage = "Something went wrong. Couldn't edit this. " + e.Message;
                 _logger.LogError("Could not edit forum! User '{User}' failed to edit name '{OldName}' and description '{OldDesc}' to name '{Name}' and description '{Desc}'. {ErrorMessage}"
                     ,CurrentUser.DisplayName, oldForumName, oldForumDesc, updatedForum?.Name, updatedForum?.Description, e.Message);
                 return RedirectToPage();

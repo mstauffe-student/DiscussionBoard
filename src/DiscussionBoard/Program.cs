@@ -102,27 +102,27 @@ namespace DiscussionBoard
                 //     return;
                 // }
 
-                // app.Use(async (context, next) =>
-                // {
-                //     app.Logger.LogInformation(
-                //         "BEFORE: IP={IP}, For={For}, Proto={Proto}",
-                //         context.Connection.RemoteIpAddress,
-                //         context.Request.Headers["X-Forwarded or"].ToString(),
-                //         context.Request.Headers["X-Forwarded-Proto"].ToString());
-                //     await next();
-                // });
+                app.Use(async (context, next) =>
+                {
+                    app.Logger.LogInformation(
+                        "BEFORE: IP={IP}, For={For}, Proto={Proto}",
+                        context.Connection.RemoteIpAddress,
+                        context.Request.Headers["X-Forwarded or"].ToString(),
+                        context.Request.Headers["X-Forwarded-Proto"].ToString());
+                    await next();
+                });
 
                 app.UseForwardedHeaders();
 
-                // app.Use(async (context, next) =>
-                // {
-                //     app.Logger.LogInformation(
-                //         "AFTER: IP={IP}, Scheme={Scheme}, Original={Original}",
-                //         context.Connection.RemoteIpAddress,
-                //         context.Request.Scheme,
-                //         context.Request.Headers["X-Original-For"].ToString());
-                //     await next();
-                // });
+                app.Use(async (context, next) =>
+                {
+                    app.Logger.LogInformation(
+                        "AFTER: IP={IP}, Scheme={Scheme}, Original={Original}",
+                        context.Connection.RemoteIpAddress,
+                        context.Request.Scheme,
+                        context.Request.Headers["X-Original-For"].ToString());
+                    await next();
+                });
 
 
                   using (var scope = app.Services.CreateScope())
@@ -217,41 +217,40 @@ namespace DiscussionBoard
 
 
             // Configure the HTTP request pipeline.
-            // if (app.Environment.IsDevelopment())
-            // {
-            //     app.UseMigrationsEndPoint();
-            // }
-            // else
-            // {
-            //     app.UseExceptionHandler("/Error");
-            //     // The default HSTS value is 30 days.
-            //     // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-            //    // app.UseHsts();
-            // }
+             if (app.Environment.IsDevelopment())
+             {
+                 app.UseMigrationsEndPoint();
+             }
+             else
+             {
+                 app.UseExceptionHandler("/Error");
+                 // The default HSTS value is 30 days.
+                 // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                // app.UseHsts();
+             }
 
-            //app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
             app.UseRouting();
 
-            // app.UseCsp(options => options
-            //     .DefaultSources(s => s.Self())
-            //     .ScriptSources(s => s.Self().CustomSources())
-            //     .StyleSources(s => s.Self().CustomSources())
-            //     .FontSources(s => s.Self().CustomSources())
-            //     .ImageSources(s => s.Self().CustomSources("data:"))
-            //     .ObjectSources(s => s.None())
-            //     .FrameAncestors(s => s.None())
-            //     .UpgradeInsecureRequests()
-            //
-            // );
-            // app.Use(async (context, next) =>
-            // {
-            //     context.Response.Headers.Append(
-            //         "Content-Security-Policy",
-            //         "default-src 'self'; frame-ancestors 'none'; form-action 'self';"
-            //     );
-            //     await next();
-            // });
+            app.UseCsp(options => options
+                .ScriptSources(s => s.Self().CustomSources("https://cdnjs.cloudflare.com"))
+                .StyleSources(s => s.Self().CustomSources("https://fonts.googleapis.com"))
+                .FontSources(s => s.Self().CustomSources("https://fonts.gstatic.com"))
+                .ImageSources(s => s.Self().CustomSources("data:"))
+                .ObjectSources(s => s.None())
+                .FrameAncestors(s => s.None())
+                .UpgradeInsecureRequests()
+
+            );
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append(
+                    "Content-Security-Policy",
+                    "default-src 'self'; frame-ancestors 'none'; form-action 'self';"
+                );
+                await next();
+            });
 
             app.UseAuthentication();
             app.UseAuthorization();

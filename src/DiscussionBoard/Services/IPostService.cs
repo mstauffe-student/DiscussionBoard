@@ -14,5 +14,9 @@ namespace DiscussionBoard.Services
         Task UpdateAsync(Post post);
         Task<Post?> GetAsync(int id);
         Task<Forum?> GetPostForumAsync(int id);
+        Task RemoveAsync(Post post);
+        Task RestoreAsync(Post post);
+        Task<List<Post>> GetAllDeletedAsync();
+        Task RestoreAllAsync();
     }
 }

@@ -5,14 +5,12 @@
     ViewData["Title"] = "Edit a post";
 }
 <h2>Edit this Post:</h2>
-<p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
-@if (Model.TempData["Message"] != null)
-{
-    <p class="text-success">@TempData["Message"]</p> <!--message for if things go right -->
-}
+<p class="text-danger">@Model.ErrorMessage</p> <!--Displays a message if there's an error -->
+<p class="text-success">@Model.Message</p> <!--message for if things go right -->
+
 
 <h6 class="fw-bold">Old post:</h6>
-<p>@Model.post.Content</p>
+<p>@Model.Post.Content</p>
 
 
 <!--post form to allow user to edit a thread. Includes ThreadName, Title, and Content.

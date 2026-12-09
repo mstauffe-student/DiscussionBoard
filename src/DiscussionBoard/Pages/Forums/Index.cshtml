@@ -11,8 +11,13 @@
 
 <h1>Welcome! Here are the Forums</h1>
 <hr/>
-<p>@ViewData["IfEmpty"]</p> <!--Displays a message if there's nothing to show -->
-<p class="text-danger">@TempData["ErrorMessage"]</p> <!--Displays a message if there's an error -->
+@if (Model.Items.Count == 0)
+{
+    <p>No forums have been made.</p>
+}
+<!--Displays a message if there's nothing to show -->
+<p class="text-danger">@Model.ErrorMessage</p> <!--Displays a message if there's an error -->
+<p class="text-success">@Model.Message</p> <!--Displays a message if things go well -->
 
 <!--Creates a list of forums with links to their threads -->
 <p>

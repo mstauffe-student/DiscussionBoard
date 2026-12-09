@@ -14,5 +14,10 @@ namespace DiscussionBoard.Services
         Task<List<DiscussionThread>> GetAllAsync();
         Task<List<DiscussionThread>> GetForAuthorsAsync();
         Task<Forum> GetThreadForumAsync(int id);
+        Task RemoveAsync(DiscussionThread thread);
+        Task RestoreAsync(DiscussionThread thread);
+        Task<List<DiscussionThread>> GetAllDeletedAsync();
+        Task RestoreAllAsync();
+
     }
 }

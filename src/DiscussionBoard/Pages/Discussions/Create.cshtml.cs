@@ -22,6 +22,11 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ILogger<Create> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         public ApplicationUser? CurrentUser;
+        [TempData]
+        public string ErrorMessage {get; set;} = string.Empty;
+        [TempData]
+        public string Message {get; set;} = string.Empty;
+
 
 
         /// <summary>
@@ -38,6 +43,54 @@ namespace DiscussionBoard.Pages.Discussions
             _logger = logger;
             _userManager = userManager;
             _forums = forums;
+        }
+
+        /// <summary>
+        /// Returns a list of the active posts of selected thread on the site
+        /// </summary>
+        public async Task<IActionResult> OnGetAsync(int id)
+        {
+            Forum? forumOfThread = null; //for logging
+            try
+            {
+                forumOfThread = await _forums.GetAsync(id); //For logging
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                _logger.LogError("Could not load thread or forum for logging.");
+                throw;
+            }
+            CurrentUser = await _userManager.GetUserAsync(User);
+            if (CurrentUser == null) //Sets up for logging
+            {
+                //Stops an unauthorized user from making a post.
+                ErrorMessage = "Sorry, but you are not authorized!";
+                _logger.LogWarning("An unauthorized user tried create a thread in forum '{forum}'!"
+                    , forumOfThread?.Name);
+                return RedirectToPage();
+            }
+            if (string.IsNullOrEmpty(CurrentUser.DisplayName))
+            {
+                CurrentUser.DisplayName = "Unconfigured User";
+            }
+
+            if (forumOfThread == null)
+            {
+                _logger.LogWarning("User '{User}' tried to create an invalid thread in forum '{forum}'!"
+                    , CurrentUser.DisplayName, forumOfThread?.Name);
+                ErrorMessage = "Could not find that thread.";
+                return NotFound();
+            }
+            if (forumOfThread.IsDeleted)
+            {
+                _logger.LogWarning("User '{User}' tried to create thread in a deleted forum '{forum}'!"
+                    , CurrentUser.DisplayName, forumOfThread?.Name);
+                ErrorMessage = "That thread's forum is deleted. Can't access this, sorry.";
+                return NotFound();
+            }
+
+            return Page();
         }
 
         /// <summary>
@@ -64,7 +117,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a thread! Within forum '{forum}'",
                     forumOfThread?.Name);
                 return RedirectToPage();
@@ -77,7 +130,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(content))
             {
                 //Makes sure content is not null.
-                TempData["ErrorMessage"] = "Content can't be empty or less than 3 characters.";
+                ErrorMessage = "Content can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create thread content '{content}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, content, forumOfThread?.Name);
                 return RedirectToPage();
@@ -85,7 +138,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (string.IsNullOrEmpty(title))
             {
                 //Makes sure the title has a name.
-                TempData["ErrorMessage"] = "Title can't be empty or less than 3 characters.";
+                ErrorMessage = "Title can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create thread title '{title}' in forum '{forum}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, title, forumOfThread?.Name);
                 return RedirectToPage();
@@ -95,7 +148,7 @@ namespace DiscussionBoard.Pages.Discussions
             if (user == null)
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a thread! Within forum '{forum}'",
                     forumOfThread?.Name);
                 return RedirectToPage();
@@ -121,13 +174,13 @@ namespace DiscussionBoard.Pages.Discussions
                 {
                     //Hopefully catches if there's a database issue
                     Console.WriteLine(e.Message);
-                    TempData["ErrorMessage"] = "Something went wrong. Couldn't add this thread. " + e.Message;
+                    ErrorMessage = "Something went wrong. Couldn't add this thread. " + e.Message;
                     _logger.LogError("Could not add thread! User '{User}' failed to add thread with title '{Title}' and content '{Content}' in forum '{forum}'. {ErrorMessage}"
                         ,CurrentUser.DisplayName, title, content, forumOfThread?.Name, e.Message);
                     return RedirectToPage();
                 }
 
-                TempData["Message"] = "You have successfully created a thread!";
+                Message = "You have successfully created a thread!";
                 _logger.LogInformation("User '{User}' successfully created thread with title '{Title}' and content '{Content}' in forum '{forum}'.",
                     CurrentUser.DisplayName, title, content, forumOfThread?.Name);
             }

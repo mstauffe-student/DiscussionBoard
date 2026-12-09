@@ -22,6 +22,8 @@ namespace DiscussionBoard.Pages.Forums
         private readonly ILogger<ForumCreate> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         public ApplicationUser? CurrentUser;
+        [TempData]
+        public string ErrorMessage {get; set;} = string.Empty;
 
 
         /// <summary>
@@ -54,7 +56,7 @@ namespace DiscussionBoard.Pages.Forums
                     .Select(e => e.ErrorMessage);
                 string errorList = string.Join(", ", errors);
 
-                TempData["ErrorMessage"] = $"Something went wrong: {errorList}";
+                ErrorMessage = $"Something went wrong: {errorList}";
                 return RedirectToPage();
             }
 
@@ -63,7 +65,7 @@ namespace DiscussionBoard.Pages.Forums
             if (CurrentUser == null) //Sets up for logging
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a forum!");
                 return RedirectToPage();
             }
@@ -75,7 +77,7 @@ namespace DiscussionBoard.Pages.Forums
             if (string.IsNullOrEmpty(description))
             {
                 //Makes sure content is not null.
-                TempData["ErrorMessage"] = "Name and description can't be empty or less than 3 characters.";
+                ErrorMessage = "Name and description can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create forum description '{desc}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, description);
                 return RedirectToPage();
@@ -83,7 +85,7 @@ namespace DiscussionBoard.Pages.Forums
             if (string.IsNullOrEmpty(name))
             {
                 //Makes sure the title has a name.
-                TempData["ErrorMessage"] = "Name and description can't be empty or less than 3 characters.";
+                ErrorMessage = "Name and description can't be empty or less than 3 characters.";
                 _logger.LogWarning("User '{User}' tried to create forum name '{name}' that's empty or less than 3 characters.",
                     CurrentUser.DisplayName, name);
                 return RedirectToPage();
@@ -93,7 +95,7 @@ namespace DiscussionBoard.Pages.Forums
             if (user == null)
             {
                 //Stops an unauthorized user from making a post.
-                TempData["ErrorMessage"] = "Sorry, but you are not authorized!";
+                ErrorMessage = "Sorry, but you are not authorized!";
                 _logger.LogWarning("An unauthorized user tried to create a forum!");
                 return RedirectToPage();
             }
@@ -118,7 +120,7 @@ namespace DiscussionBoard.Pages.Forums
                 {
                     //Hopefully catches if there's a database issue
                     Console.WriteLine(e.Message);
-                    TempData["ErrorMessage"] = "Something went wrong. Couldn't add this forum. " + e.Message;
+                    ErrorMessage = "Something went wrong. Couldn't add this forum. " + e.Message;
                     _logger.LogError("Could not add thread! User '{User}' failed to add forum with name '{Name}' and description '{Desc}'. {ErrorMessage}"
                         ,CurrentUser.DisplayName, name, description, e.Message);
                     return RedirectToPage();

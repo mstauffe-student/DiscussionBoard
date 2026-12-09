@@ -43,6 +43,111 @@ namespace DiscussionBoard.Services
         }
 
         /**
+         * Gets all deleted forums and puts it in a list.
+         */
+        public async Task<List<Forum>> GetAllDeletedAsync()
+        {
+            try
+            {
+                return await _context.Forums
+                    .Where(f => f.IsDeleted == true)
+                    .OrderBy(f => f.Name )
+                    .ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+        }
+
+        /**
+        * Allows soft deletion of a forum. Gives a deleted on and deleted by for it too.
+        * <param name="forum">the forum to be removed</param>
+        */
+        public async Task RemoveAsync(Forum forum)
+        {
+            var update = await _context.Forums.FindAsync(forum.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = true;
+            update.Name = forum.Name;
+            update.DeletedBy = forum.DeletedBy;
+            update.DeletedOn = forum.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows a deleted forum to be restored. Clears deleted on and deleted by for it too.
+         * <param name="forum">the forum to be restored</param>
+         */
+        public async Task RestoreAsync(Forum forum)
+        {
+            var update = await _context.Forums.FindAsync(forum.Id);
+            if (update == null)
+            {
+                // _logger.LogError("Couldn't find that thread");
+                throw new KeyNotFoundException();
+            }
+            update.IsDeleted = false;
+            update.Name = forum.Name;
+            update.DeletedBy = forum.DeletedBy;
+            update.DeletedOn = forum.DeletedOn;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
+         * Allows all deleted forums to be restored. Clears deleted on and deleted by for it too.
+         */
+        public async Task RestoreAllAsync()
+        {
+            var deletedForums = await _context.Forums
+                .Where(f => f.IsDeleted == true)
+                .ToListAsync();
+
+            foreach (var forums in deletedForums)
+            {
+                forums.IsDeleted = false;
+                forums.Name = forums.Name;
+                forums.DeletedBy = string.Empty;
+                forums.DeletedOn = null;
+            }
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // _logger.LogError($"Couldn't update DiscussionThread {thread}, {e.Message}");
+                throw;
+            }
+        }
+
+        /**
          * Gets 1 forum based on its id.
          * <param name="id">id of a forum</param>
          */
